@@ -4,7 +4,13 @@ import { studies, addPrint } from "../../src/studies";
 export type Selection = Portfolio["pages"][number]["sections"][number];
 export type Edits = Partial<
   Record<
-    "name" | "bio" | "page" | `heading:${string}` | `section:${string}`,
+    | `original:${string}`
+    | `frame:${string}`
+    | "name"
+    | "bio"
+    | "page"
+    | `heading:${string}`
+    | `section:${string}`,
     string
   >
 >;
@@ -31,12 +37,93 @@ export function Inspector({
   const headingKey = `heading:${selected.id}` as const;
   const sectionKey = `section:${page.id}` as const;
   const item = selected.placements.find((x) => x.id === active);
+  function field(name: string, fallback: string | number, artwork?: string) {
+    const key = artwork
+      ? (`original:${artwork}:${name}` as const)
+      : (`frame:${active}:${name}` as const);
+    return {
+      value: edits[key] ?? fallback,
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+        editFields({ ...edits, [key]: e.target.value }),
+    };
+  }
+  const positions = selected.placements.filter((x) => !denied.includes(x.art));
   const works = draft.art.filter((a) => !denied.includes(a.id));
   const used = draft.pages
     .flatMap((p) => p.sections)
     .flatMap((s) => s.placements);
   return (
     <div className="controls">
+      {item && !denied.includes(item.art) && (
+        <form
+          className="frameControls"
+          key={item.id}
+          action={(f) =>
+            propose({
+              type: "framing",
+              position: Number(f.get("position")),
+              caption: String(f.get("caption")),
+              placement: item.id,
+              fit: f.get("fit") === "cover" ? "cover" : "contain",
+              x: Number(f.get("x")),
+              y: Number(f.get("y")),
+            })
+          }
+        >
+          <strong>
+            Placement only · {draft.art.find((a) => a.id === item.art)?.title}
+          </strong>
+          <small>
+            Only this appearance changes. Leave the caption blank to use the
+            original title.
+          </small>
+          <label>
+            Caption
+            <input
+              name="caption"
+              maxLength={120}
+              {...field("caption", item.caption ?? "")}
+              placeholder="Use original title"
+            />
+          </label>
+          <label>
+            Position in section
+            <select
+              name="position"
+              {...field("position", selected.placements.indexOf(item) + 1)}
+            >
+              {positions.map((p, i) => (
+                <option key={p.id} value={selected.placements.indexOf(p) + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Image fit
+            <select name="fit" {...field("fit", item.fit)}>
+              <option value="contain">Show original</option>
+              <option value="cover">Fill frame</option>
+            </select>
+          </label>
+          <label>
+            Horizontal focus
+            <input type="range" name="x" {...field("x", item.x)} />
+          </label>
+          <label>
+            Vertical focus
+            <input type="range" name="y" {...field("y", item.y)} />
+          </label>
+          <button>Review framing</button>
+          <button
+            type="button"
+            className="soft"
+            onClick={() => propose({ type: "unplace", placement: item.id })}
+          >
+            Remove this placement
+          </button>
+        </form>
+      )}
       <h2>Work</h2>
       <div className="swatches">
         {studies.map(({ asset, title, alt }) => (
@@ -90,7 +177,7 @@ export function Inspector({
                     name="title"
                     required
                     maxLength={120}
-                    defaultValue={a.title}
+                    {...field("title", a.title, a.id)}
                   />
                 </label>
                 <label>
@@ -99,7 +186,7 @@ export function Inspector({
                     name="alt"
                     required
                     maxLength={120}
-                    defaultValue={a.alt}
+                    {...field("alt", a.alt, a.id)}
                   />
                 </label>
                 <label>
@@ -108,9 +195,17 @@ export function Inspector({
                     name="credit"
                     required
                     maxLength={120}
-                    defaultValue={a.credit}
+                    {...field("credit", a.credit, a.id)}
                   />
                 </label>
+                {Object.keys(edits).some((key) =>
+                  key.startsWith(`original:${a.id}:`),
+                ) && (
+                  <small>
+                    Unsaved original details. Review separately before
+                    reloading.
+                  </small>
+                )}
                 <button>Review original details</button>
               </form>
               <button
@@ -167,47 +262,6 @@ export function Inspector({
           )}
         </select>
       </label>
-      {item && !denied.includes(item.art) && (
-        <form
-          key={item.id}
-          action={(f) =>
-            propose({
-              type: "crop",
-              placement: item.id,
-              fit: f.get("fit") === "cover" ? "cover" : "contain",
-              x: Number(f.get("x")),
-              y: Number(f.get("y")),
-            })
-          }
-        >
-          <strong>
-            Placement only · {draft.art.find((a) => a.id === item.art)?.title}
-          </strong>
-          <label>
-            Image fit
-            <select name="fit" defaultValue={item.fit}>
-              <option value="contain">Show original</option>
-              <option value="cover">Fill frame</option>
-            </select>
-          </label>
-          <label>
-            Horizontal focus
-            <input type="range" name="x" defaultValue={item.x} />
-          </label>
-          <label>
-            Vertical focus
-            <input type="range" name="y" defaultValue={item.y} />
-          </label>
-          <button>Review framing</button>
-          <button
-            type="button"
-            className="soft"
-            onClick={() => propose({ type: "unplace", placement: item.id })}
-          >
-            Remove this placement
-          </button>
-        </form>
-      )}
       <button
         onClick={() =>
           propose({

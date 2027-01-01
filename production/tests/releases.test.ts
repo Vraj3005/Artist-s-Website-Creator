@@ -257,3 +257,48 @@ test("Reviewed layouts preserve manual styling, placement identity and rights ac
   assert.equal((await workspace(s)).released?.art.length, 0);
   assert.equal((await release()).document.art.length, 0);
 });
+
+test("Pixel Field: local order, crop, captions, duplicate delivery and withdrawal across release and recovery", async (t) => {
+  const { s, ask, apply, section, release } = await setup(t);
+  const first = (await apply(add)).art[0];
+  await apply({ type: "place", art: first.id, section });
+  const before = await apply({ type: "place", art: first.id, section });
+  const [original, repeat] = before.pages[0].sections[0].placements;
+  const edit = {
+    type: "framing",
+    position: 1,
+    caption: "Near shore",
+    fit: "cover",
+    x: 7,
+    y: 29,
+    placement: repeat.id,
+  } as const;
+  await assert.rejects(ask({ manual: { ...edit, position: 3 } }), Conflict);
+  const q = await ask({ manual: edit });
+  const revision = await decide(s, q.operation, "accept");
+  assert.equal(await decide(s, q.operation, "accept"), revision);
+  const changed = await apply({ type: "template", design: "Pixel Field" });
+  assert.deepEqual(changed.art, before.art);
+  const [moved, other] = changed.pages[0].sections[0].placements;
+  assert.deepEqual(other, original);
+  assert.deepEqual(moved, {
+    ...repeat,
+    caption: edit.caption,
+    fit: edit.fit,
+    x: 7,
+    y: 29,
+  });
+  const test = await release();
+  await decide(s, test.operation, "publish");
+  await apply({ type: "template", design: "Folio No. 1" });
+  assert.deepEqual((await workspace(s)).released, changed);
+  await apply({ type: "withdraw", art: first.id });
+  await assert.rejects(ask({ manual: edit }), Conflict);
+  const plan = await ask({ manual: { type: "restore", target: revision } });
+  await decide(s, plan.operation, "accept");
+  assert.equal((await workspace(s)).released?.art.length, 0);
+  assert.deepEqual(
+    (await release()).document.pages[0].sections[0].placements,
+    [],
+  );
+});

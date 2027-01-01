@@ -10,7 +10,7 @@ export const preferences = z.strictObject({
   goal: z.string().trim().max(100),
   brief: z.string().trim().max(320),
   reference: z.number().int().min(0).max(11).nullable(),
-  route: z.enum(["Conversation", "Manual", "Blank", "Sample"]),
+  route: z.enum(["Conversation", "Manual", "Blank", "Sample", "Illustrator"]),
   step: z.number().int().min(1).max(3),
 });
 export type Preferences = z.infer<typeof preferences>;

@@ -1,12 +1,12 @@
 import { designs } from "./appearance";
-import { studies, addPrint } from "./studies";
+import { illustrations, studies, addPrint } from "./studies";
 import { z } from "zod";
 import { id } from "./domain";
 const design = z.enum(designs);
 const face = z.enum(["Inherited", "Serif", "Sans"]);
 const title = z.string().trim().min(1).max(120);
 const text = z.string().max(3000);
-const asset = z.enum(["tide", "loam", "reed"]);
+const asset = z.enum(studies.map((s) => s.asset));
 const meta = z.strictObject({
   title,
   alt: title,
@@ -17,7 +17,14 @@ const meta = z.strictObject({
 const style = z.enum(["paper", "night"]);
 const fit = z.enum(["contain", "cover"]);
 const focal = z.number().int().min(0).max(100);
-const placement = z.strictObject({ id, art: id, fit, x: focal, y: focal });
+const placement = z.strictObject({
+  id,
+  art: id,
+  fit,
+  x: focal,
+  y: focal,
+  caption: title.optional(),
+});
 const section = z.strictObject({
   id,
   title,
@@ -81,7 +88,7 @@ export const command = z.discriminatedUnion("type", [
     bio: text.optional(),
     style: style.optional(),
     design: design.optional(),
-    sample: z.boolean().optional(),
+    sample: z.union([z.boolean(), z.literal("illustrator")]).optional(),
   }),
   z.strictObject({ type: z.literal("template"), design }),
   z.strictObject({ type: z.literal("font"), face }),
@@ -103,6 +110,15 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("section"), page: id, title }),
   z.strictObject({ type: z.literal("heading"), section: id, title }),
   z.strictObject({ type: z.literal("place"), section: id, art: id }),
+  z.strictObject({
+    type: z.literal("framing"),
+    placement: id,
+    caption: z.string().trim().max(120),
+    position: z.number().int().min(1).max(40),
+    fit,
+    x: focal,
+    y: focal,
+  }),
   z.strictObject({ type: z.literal("unplace"), placement: id }),
   z.strictObject({
     type: z.literal("crop"),
@@ -145,7 +161,9 @@ export function prepare(previous: Portfolio | null, cmd: Command): Portfolio {
       groups: [],
     });
     if (cmd.sample)
-      for (const work of studies) {
+      for (const work of cmd.sample === "illustrator"
+        ? illustrations
+        : studies.slice(0, 3)) {
         initial = prepare(initial, addPrint(work));
         initial = prepare(initial, {
           type: "place",
@@ -222,6 +240,23 @@ export function prepare(previous: Portfolio | null, cmd: Command): Portfolio {
         ),
       );
       group.placements = group.placements.filter((x) => x.id !== cmd.placement);
+      break;
+    }
+    case "framing": {
+      const list = requireItem(
+        sections(m).find((s) =>
+          s.placements.some((p) => p.id === cmd.placement),
+        ),
+      ).placements;
+      if (cmd.position > list.length) throw new Conflict();
+      const [item] = list.splice(
+        list.findIndex((p) => p.id === cmd.placement),
+        1,
+      );
+      Object.assign(item, { fit: cmd.fit, x: cmd.x, y: cmd.y });
+      if (cmd.caption) item.caption = cmd.caption;
+      else delete item.caption;
+      list.splice(cmd.position - 1, 0, item);
       break;
     }
     case "crop":

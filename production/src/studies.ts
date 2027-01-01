@@ -1,3 +1,30 @@
+export const illustrations = [
+  {
+    asset: "tulip",
+    title: "Night garden",
+    alt: "A scarlet tulip with flowing indigo leaves on pink",
+  },
+  {
+    asset: "fish",
+    title: "High tide",
+    alt: "A silver striped fish in a pool of cobalt blue",
+  },
+  {
+    asset: "lemon",
+    title: "Citron",
+    alt: "Two lemons hanging among dark leaves",
+  },
+  {
+    asset: "owl",
+    title: "After hours",
+    alt: "A wide-eyed owl with orange eyes and blue scalloped feathers",
+  },
+  {
+    asset: "bird",
+    title: "Morning call",
+    alt: "A blackbird singing beneath a gold sun on vermilion",
+  },
+] as const;
 export const studies = [
   {
     asset: "tide",
@@ -14,6 +41,7 @@ export const studies = [
     title: "Reed",
     alt: "Pine green sun above a sweeping sand bank",
   },
+  ...illustrations,
 ] as const;
 export function addPrint({ asset, title, alt }: (typeof studies)[number]) {
   return {

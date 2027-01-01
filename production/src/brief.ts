@@ -52,7 +52,11 @@ export function understand(request: Request, draft: Portfolio | null): Intent {
   if (phrase === "undo my last change" && request.base > 1)
     return { type: "restore", target: request.base - 1 };
   if (phrase === "publish my website") return { type: "publish" };
-  const sample = studies.find((a) => phrase === "add " + a.asset + " to work");
+  const sample = studies.find(
+    (a) =>
+      phrase === "add " + a.asset + " to work" ||
+      phrase === "add " + a.title.toLowerCase() + " to work",
+  );
   if (sample) {
     if (draft.art.some((x) => x.asset === sample.asset)) throw new Clarify();
     return addPrint(sample);

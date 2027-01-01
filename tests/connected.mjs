@@ -46,6 +46,12 @@ try {
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
+  if (process.env.TEMPLATE_TEST) {
+    const {templates}=await import("./templates.mjs");
+    await templates(page,url,await issue(db,"prints"+crypto.randomUUID().replace(/[^a-f]/g,"")));
+    assert.deepEqual(errors,[]);
+  }else await exerciseConnected();
+  async function exerciseConnected(){
   await page.goto(url);
   await page.getByLabel("Describe your portfolio").fill("An alpine exhibition");
   await page.getByText("Afterlight").first().click();
@@ -218,7 +224,7 @@ try {
   await hit("Edit original details");
   await see("Review original details");
   await hit("Templates");
-  assert.equal(await page.locator(".rack img").count(), 12);
+  assert.equal(await page.locator(".shelves .edition").count(), 12);
   await hit("Home");
   await page.locator("input[name=command]").fill("Use a light background");
   await hit("Review instruction →");
@@ -471,6 +477,7 @@ try {
   console.log("All three layouts, publication and draft recovery passed");
   assert.deepEqual(errors, []);
   console.log("Workspace handoff and draft persistence passed");
+  }
 } finally {
   await b?.close();
   server.kill();
