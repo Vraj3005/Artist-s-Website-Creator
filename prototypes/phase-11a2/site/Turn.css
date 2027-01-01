@@ -1,0 +1,1 @@
+@media(prefers-reduced-motion:no-preference){.Turn .piece img{animation:Turn calc(.3s + var(--a)*14ms) both;animation-timing-function:ease-out}@keyframes Turn{from{transform:perspective(900px) rotateY(calc(var(--a)*.8deg))}to{transform:none;filter:none;clip-path:inset(0)}}}

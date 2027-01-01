@@ -1,0 +1,1 @@
+@media(prefers-reduced-motion:no-preference){.Develop .piece img{animation:Develop calc(.3s + var(--a)*14ms) both;animation-timing-function:ease-out}@keyframes Develop{from{filter:grayscale(1) brightness(.4)}to{transform:none;filter:none;clip-path:inset(0)}}}

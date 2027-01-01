@@ -1,0 +1,1 @@
+@media(prefers-reduced-motion:no-preference){.Spotlight .piece img{animation:Spotlight calc(.3s + var(--a)*14ms) both;animation-timing-function:ease-out}@keyframes Spotlight{from{filter:brightness(.35)}to{transform:none;filter:none;clip-path:inset(0)}}}

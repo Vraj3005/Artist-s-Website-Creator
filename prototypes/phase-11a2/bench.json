@@ -1,0 +1,203 @@
+[
+ {
+  "width": 1440,
+  "overflow": 0,
+  "bytes": 555494,
+  "ready": 1068.7999999970198,
+  "lcp": 1024,
+  "cls": 0.022424117384754905,
+  "three": false,
+  "i": 0,
+  "fps": 6.285355122564425,
+  "buffer": [
+   459,
+   406
+  ],
+  "heap": 11900000,
+  "total": 3238387
+ },
+ {
+  "width": 320,
+  "overflow": 0,
+  "bytes": 22140,
+  "ready": 1440.6000000089407,
+  "lcp": 1460,
+  "cls": 0,
+  "three": false,
+  "i": 0
+ },
+ {
+  "width": 390,
+  "overflow": 0,
+  "bytes": 300,
+  "ready": 14,
+  "lcp": 192,
+  "cls": 0,
+  "three": false,
+  "i": 0
+ },
+ {
+  "width": 768,
+  "overflow": 0,
+  "bytes": 2400,
+  "ready": 49.5,
+  "lcp": 92,
+  "cls": 0,
+  "three": false,
+  "i": 0
+ },
+ {
+  "width": 1024,
+  "overflow": 0,
+  "bytes": 300,
+  "ready": 32.70000000298023,
+  "lcp": 64,
+  "cls": 0,
+  "three": false,
+  "i": 0
+ },
+ {
+  "width": 1920,
+  "overflow": 0,
+  "bytes": 0,
+  "ready": 11.200000002980232,
+  "lcp": 192,
+  "cls": 0,
+  "three": false,
+  "i": 0
+ },
+ {
+  "width": 1440,
+  "overflow": 0,
+  "bytes": 488941,
+  "ready": 484,
+  "lcp": 400,
+  "cls": 0.0030949275012860087,
+  "three": false,
+  "i": 1,
+  "fps": 5.85480093676815,
+  "buffer": [
+   497,
+   323
+  ],
+  "heap": 17100000,
+  "total": 4172710
+ },
+ {
+  "width": 320,
+  "overflow": 0,
+  "bytes": 10604,
+  "ready": 1220.0999999940395,
+  "lcp": 1224,
+  "cls": 0,
+  "three": false,
+  "i": 1
+ },
+ {
+  "width": 390,
+  "overflow": 0,
+  "bytes": 0,
+  "ready": 14.5,
+  "lcp": 128,
+  "cls": 0,
+  "three": false,
+  "i": 1
+ },
+ {
+  "width": 768,
+  "overflow": 0,
+  "bytes": 0,
+  "ready": 16.19999998807907,
+  "lcp": 32,
+  "cls": 0,
+  "three": false,
+  "i": 1
+ },
+ {
+  "width": 1024,
+  "overflow": 0,
+  "bytes": 2700,
+  "ready": 17.700000002980232,
+  "lcp": 28,
+  "cls": 0,
+  "three": false,
+  "i": 1
+ },
+ {
+  "width": 1920,
+  "overflow": 0,
+  "bytes": 0,
+  "ready": 15.5,
+  "lcp": 40,
+  "cls": 0,
+  "three": false,
+  "i": 1
+ },
+ {
+  "width": 1440,
+  "overflow": 0,
+  "bytes": 476755,
+  "ready": 464.20000000298023,
+  "lcp": 444,
+  "cls": 0.07343548337834362,
+  "three": false,
+  "i": 2,
+  "fps": 7.601672367920942,
+  "buffer": [
+   864,
+   325
+  ],
+  "heap": 10000000,
+  "total": 3047199
+ },
+ {
+  "width": 320,
+  "overflow": 0,
+  "bytes": 13050,
+  "ready": 1105.4000000059605,
+  "lcp": 1124,
+  "cls": 0,
+  "three": false,
+  "i": 2
+ },
+ {
+  "width": 390,
+  "overflow": 0,
+  "bytes": 0,
+  "ready": 10.799999997019768,
+  "lcp": 24,
+  "cls": 0,
+  "three": false,
+  "i": 2
+ },
+ {
+  "width": 768,
+  "overflow": 0,
+  "bytes": 0,
+  "ready": 15.5,
+  "lcp": 44,
+  "cls": 0,
+  "three": false,
+  "i": 2
+ },
+ {
+  "width": 1024,
+  "overflow": 0,
+  "bytes": 0,
+  "ready": 11.200000002980232,
+  "lcp": 32,
+  "cls": 0,
+  "three": false,
+  "i": 2
+ },
+ {
+  "width": 1920,
+  "overflow": 0,
+  "bytes": 2100,
+  "ready": 337,
+  "lcp": 372,
+  "cls": 0,
+  "three": false,
+  "i": 2
+ }
+]

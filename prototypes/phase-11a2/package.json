@@ -1,0 +1,19 @@
+{
+  "name": "sedani-studies",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.mjs && node extra.mjs && node guard.mjs && node bench.mjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "playwright-core": "1.66.1"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  }
+}

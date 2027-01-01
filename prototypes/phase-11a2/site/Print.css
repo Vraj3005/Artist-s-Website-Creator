@@ -1,0 +1,1 @@
+@media(prefers-reduced-motion:no-preference){.Print .piece img{animation:Print calc(.3s + var(--a)*14ms) both;animation-timing-function:ease-out}@keyframes Print{from{clip-path:inset(0 0 95% 0)}to{transform:none;filter:none;clip-path:inset(0)}}}

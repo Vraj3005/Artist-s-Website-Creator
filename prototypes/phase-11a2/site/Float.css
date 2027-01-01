@@ -1,0 +1,1 @@
+@media(prefers-reduced-motion:no-preference){.Float .piece img{animation:Float calc(.3s + var(--a)*14ms) both;animation-timing-function:ease-out}@keyframes Float{from{transform:translateY(calc(var(--a)*.2px))}to{transform:none;filter:none;clip-path:inset(0)}}}
