@@ -899,7 +899,50 @@ function exposure(m) {
     "</details><p>Only public placements can appear. Original files, setup notes, chat and inbox stay outside the visitor view. This is local simulation.</p></div>"
   );
 }
+// The paired phone must never receive raw storage records, even in nested diffs.
+function phoneScope(m) {
+  const eligible = (i) => visible(m.art[i]);
+  const work = (i) => {
+    if (!eligible(i)) return null;
+    const { title, alt, credits, year } = m.art[i];
+    return { title, alt, credits, year };
+  };
+  const { name, footer, theme, bg, fg, font, gap, effect } = m;
+  return {
+    name,
+    footer,
+    theme: names[theme],
+    bg,
+    fg,
+    font,
+    gap,
+    effect,
+    pages: m.pages.map(({ title, slug, items }) => ({
+      title,
+      slug,
+      items: items.map(({ type, text, art, group, fit, x, y, cols }) => {
+        if (type === "Image") return { type, work: work(art), fit, x, y };
+        if (type === "Gallery")
+          return {
+            type,
+            cols,
+            works: (m.groups[group]?.ids || []).filter(eligible).map(work),
+          };
+        return { type, text };
+      }),
+    })),
+  };
+}
 function changes(a, z) {
+  if (route === "WhatsApp" && z?.pages) {
+    if (!a) return "<p>First release · all pages</p>" + exposure(z);
+    const lines = diff(phoneScope(a), phoneScope(z));
+    return (
+      '<div class="changes"><p>Public summary only. Review the full draft preview for styling and image changes. Private records omitted.</p>' +
+      lines.map((x) => "<p>" + h(x) + "</p>").join("") +
+      "</div>"
+    );
+  }
   if (!a && z?.pages) return "<p>First release · all pages</p>" + exposure(z);
 
   return (
@@ -2037,13 +2080,17 @@ function historyScreen() {
     )
   );
 }
-function visitor() {
-  if (!s.live || d.private || s.live.private)
-    return warn("This site is unavailable.");
-  if (d.password || s.live.password)
+function visitorGate(m) {
+  if (!m || d.private || m.private) return warn("This site is unavailable.");
+  if (d.password || m.password)
     return warn(
       "Password required · private preview only. No passwords collected.",
     );
+  return "";
+}
+function visitor() {
+  const gate = visitorGate(s.live);
+  if (gate) return gate;
   return (
     (route === "Visitor" ? '<a href="#Reader">Open full website ↗</a>' : "") +
     display(s.live, false, 0)
@@ -2316,6 +2363,12 @@ function download(data) {
   a.download = "studio.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+let restoreReview = null;
+function recoveryTarget(index) {
+  if (!Number.isInteger(index) || index < -1) return null;
+  const source = index === -1 ? s.displaced : s.releases[index];
+  return source?.art && source?.pages ? protect(source) : null;
 }
 function action(a) {
   let [k, v, t] = a.split(":"),
@@ -2643,8 +2696,7 @@ function action(a) {
   if (k === "publicScope")
     return dialog(
       title("Visitor view · draft r" + s.rev) +
-        exposure(d) +
-        display(d, false, 0),
+        (visitorGate(d) || exposure(d) + display(d, false, 0)),
       true,
     );
   if (k === "retry") return say(s.last || prompts[0]);
@@ -2700,20 +2752,40 @@ function action(a) {
     (back ? s.redo : s.history).unshift(d);
     return commit(protect(old), k, false);
   }
-  if (k === "restore" || k === "displaced")
+  if (k === "restore" || k === "displaced") {
+    const index = k === "displaced" ? -1 : n;
+    const target = recoveryTarget(index);
+    if (!target || !s.owner || !s.auth) return toast("Recovery unavailable.");
+    restoreReview = { index, rev: s.rev, target };
     return dialog(
-      display(protect(n < 0 ? s.displaced : s.releases[n]), false, 0) +
-        changes(d, protect(n < 0 ? s.displaced : s.releases[n])) +
+      display(target, false, 0) +
+        changes(d, target) +
         warn(
           "Restore into a new draft? The current draft replaces the protected checkpoint. Live stays unchanged.",
         ) +
-        main("restoreNow:" + (k === "restore" ? n : -1), "Confirm restore"),
+        main("restoreNow:" + index, "Confirm restore"),
     );
+  }
   if (k === "restoreNow") {
-    let old = n < 0 ? s.displaced : s.releases[n];
+    const prior = restoreReview;
+    restoreReview = null;
+    if (
+      !prior ||
+      !dlg.open ||
+      prior.index !== n ||
+      prior.rev !== s.rev ||
+      !s.owner ||
+      !s.auth ||
+      !saved ||
+      !s.online ||
+      (route === "WhatsApp" && !s.pair) ||
+      (JSON.parse(localStorage.getItem(key))?.serial ?? 0) !== s.serial ||
+      JSON.stringify(recoveryTarget(n)) !== JSON.stringify(prior.target)
+    )
+      return toast("Review the recovery target again.");
     s.displaced = d;
     p = l = 0;
-    return commit(protect(old), "Restored to draft");
+    return commit(prior.target, "Restored to draft");
   }
   if (k === "layer") l = n;
   if (k === "library")

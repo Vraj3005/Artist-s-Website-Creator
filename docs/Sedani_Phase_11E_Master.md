@@ -16,6 +16,18 @@
 
 [Phone landing](11e/Print390.jpg) · [Template discovery](11e/Discover1440.jpg) · [Phone discovery](11e/Discover390.jpg) · [Desktop conversation](11e/Assistant1440.jpg) · [Phone conversation](11e/Assistant390.jpg) · [Desktop review](11e/Review1440.jpg) · [Phone review](11e/Review390.jpg)
 
+## Independent review and corrections
+
+The [first review](https://github.com/Vraj3005/Artist-s-Website-Creator/pull/3#issuecomment-8277067929) was static. The local team reproduced its three findings in four failing browser cases on 87cadcb. The original connected test established storage continuity but did not exercise the displaced-draft button. The privacy checks on phone attachments also missed the separate changes list. These defects prevent claiming the zero-incident study gate has been reached.
+
+|Finding|Correction and new regression in tests/release.mjs|
+|---|---|
+|Recovery preview used an absent release index and threw an error.|Resolve displaced or numbered snapshot once, guard its owner, revision, pairing, saved state and protected content on confirmation. Reload, recover through History, reload again and compare the full draft, live and release history.|
+|An unplaced private upload was included in the paired review’s raw field diff.|Use a separate public presentation projection for phone summaries and retain full document and release binding locally. Upload a named private file after a release, check the rendered text excludes its name and reference, approve and compare the entire local snapshot. This is a summary, not an exhaustive field diff. Browser storage is still privileged studio state.|
+|Public preview ignored whole-site restrictions.|Use the same gate for the draft preview and live Visitor on their respective documents. Two tests set privacy or password independently, match Visitor’s warning and assert no portfolio, images or exposure list in the dialog.|
+
+All four targeted cases passed after correction. The earlier timing and screenshot samples describe the initial submission. They have not been reclassified as measurements of the correction.
+
 ## Observations
 
 |Priority and reproduction|Change|Evidence and limit|

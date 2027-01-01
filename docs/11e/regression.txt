@@ -88,3 +88,244 @@ Print Lab 768
 Print Lab 1024
 Print Lab 1440
 Print Lab 1920
+
+Independent review correction 1 · local rerun
+
+> build
+> node build.mjs
+
+
+> test
+> node tests/release.mjs && node tests/review.mjs && node tests/privacy.mjs && node tests/product.mjs && node tests/run.mjs
+
+✔ private gate agrees with visitor (1732.457082ms)
+✔ password gate agrees with visitor (1762.158526ms)
+✔ recover displaced through History after refresh (2556.417536ms)
+✔ phone review excludes private upload fields and keeps exact release (3400.103025ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9656.087851
+14 offline review assertions passed
+5 Phase 11D PR assertions passed
+12 Phase 11E assertions passed
+✔ visitor loses stale release before reload: withdraw (5702.240274ms)
+✔ visitor loses stale release before reload: unpublish (5929.229045ms)
+✔ interrupted revoke requires retry then survives reload (4911.54404ms)
+✔ interrupted logout requires retry then survives reload (4746.136813ms)
+✔ interrupted end requires retry then survives reload (4168.930712ms)
+✔ unsaved owner draft is exportable after another tab unpublishes (3404.611722ms)
+✔ first paint after delayed media startup: withdraw (2925.60543ms)
+✔ first paint after delayed media startup: unpublish (2856.412856ms)
+✔ focused About copy remains recoverable only for the current owner (3324.925698ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38076.521151
+{"ov":[],"errors":[],"flows":["Mobile consent, onboard, multi-turn draft, release","Image intake, duplicate, reload, collection","Page, section, duplication, lock and history","Template switch and restore","DNS recovery","WhatsApp correction, expiry, activation failure, receipt, replay and revoke","Visitor to Inbox with failed reply and retry","Withdrawal survives release restore","Scoped read and revoke","Viewer denial and unsaved recovery","Support handoff","Low data and payment recovery","Interrupted assistant and retry","Independent tab stale draft and reload","Independent browser context"],"axe":[],"perf":[[193.5,1543539],[148.40000000037253,1543539]]}
+157 [] [] [
+  { k: 'A', ready: 110.29999999888241, bytes: 1200510 },
+  { k: 'B', ready: 102.5, bytes: 1158164 },
+  { k: 'C', ready: 90.09999999962747, bytes: 1189172 }
+] [
+  'Theme independence and persistence',
+  'Keyboard proposal, apply, undo, redo, typography lock',
+  'Favorite, compare, Escape',
+  'Remote correction, expiry denial, approval, replay denial, unlink',
+  'Read grant and revoke',
+  'Viewer denied edit and release review',
+  'Home handoff, cancellation, interruption, retry, rejection',
+  'Revision invalidation and owner device revocation',
+  'Batch metadata duplicate and unsupported type',
+  'Landscape long title, command shortcut, Escape'
+] []
+
+> experience
+> node tests/landing.mjs && node tests/briefs.mjs && node tests/study.mjs && node tests/experience.mjs && node tests/lab.mjs
+
+Print Lab 320
+Print Lab 390
+Print Lab 768
+Print Lab 1024
+Print Lab 1440
+Print Lab 1920
+{
+  "handoff": "../../../apps/product/?study=1#Start",
+  "records": [
+    {
+      "task": "Create my entire portfolio from these paintings.",
+      "reply": "Sedani · What should the site be called? Upload paintings or use the sample works and choose a direction.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Give me three completely different design directions.",
+      "reply": "Sedani · Choose Quiet Wall, Folio No. 1 or Afterlight. Nothing has been applied.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Make my website feel like a luxury fashion magazine.",
+      "reply": "Sedani · Cut & Sew · all pages, placements retained",
+      "proposal": "Cut & Sew · all pages, placements retained",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Replace this painting everywhere it appears.",
+      "reply": "Sedani · No change. To replace a shared original, open Work, inspect the artwork and review Replace everywhere.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Keep this artwork uncropped.",
+      "reply": "Sedani · Already set. No new change.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Change only the selected collection.",
+      "reply": "Sedani · Select an unlocked gallery with local density.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Keep my typography but change the theme.",
+      "reply": "Sedani · Name one format and ask to keep type, or use Templates.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Make the homepage more cinematic.",
+      "reply": "Sedani · Home only · widescreen matte, original fit retained",
+      "proposal": "Home only · widescreen matte, original fit retained",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Show me the mobile version.",
+      "reply": "Preview",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Undo the last two changes.",
+      "reply": "Sedani · Use Undo or Redo once per draft change. The live site stays unchanged.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Explain exactly what will become public.",
+      "reply": "Preview",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Restore my previous website design.",
+      "reply": "Sedani · No earlier format",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Do not change my homepage.",
+      "reply": "Sedani · No new change. Separate conflicting instructions or choose one option.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Use Afterlight and Quiet Wall.",
+      "reply": "Sedani · No new change. Separate conflicting instructions or choose one option.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Replace this painting everywhere but only here.",
+      "reply": "Sedani · No change. To replace a shared original, open Work, inspect the artwork and review Replace everywhere.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Do not publish.",
+      "reply": "Sedani · No new change. Separate conflicting instructions or choose one option.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    }
+  ]
+}
+Conversation publication 3714 ms
+remote publication 2221 ms
+visitor, inquiry, analytics, correction, duplicate, delay, recovery, conflict and revocation passed
+Templates publication 814 ms
+Blank publication 478 ms
+Upload publication 936 ms
+40 messages, 200 works, comparison, keyboard sequence and room navigation 70 observations
+landing false 752
+Assistant false 313
+Edition0 false 597
+Edition1 false 182
+Edition2 false 82
+Edition9 false 116
+Edition10 false 82
+Edition11 false 82
+landing true 2789
+Assistant true 2977
+Edition0 true 2296
+Edition1 true 2033
+Edition2 true 1861
+Edition9 true 1983
+Edition10 true 2065
+Edition11 true 2029
+PASSED
+
+> editions
+> node tests/impact.mjs && node tests/switches.mjs && node tests/edge.mjs && node tests/editions.mjs
+
+✔ Quiet Wall selector and replacement list agree (6651.100553ms)
+✔ Footer edit respects inherited palette and type (3587.569788ms)
+✔ Footer edit respects explicit palette and locked font (4458.004158ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15152.455295
+132 directed transitions and returns, 276 Apply and 276 Cancel checks
+3 scripted studio proposals, paired chat choice and visitor restrictions passed
+Comparison, customization, 36 narrow empty / extreme image and long content checks passed
+0 []
+1 []
+2 []
+3 []
+4 []
+5 []
+6 []
+7 []
+8 []
+9 []
+10 []
+11 []
+PASSED
