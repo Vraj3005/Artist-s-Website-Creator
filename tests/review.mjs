@@ -1,0 +1,54 @@
+import { inspect } from "../automation/review.mjs";
+import { DatabaseSync } from "node:sqlite";
+import assert from "node:assert/strict";
+const repo = "Vraj3005/Artist-s-Website-Creator",
+  p = { reviewer: 7, app: 8, pr: 1 },
+  pr = {
+    number: 1,
+    state: "open",
+    repo,
+    headRepo: repo,
+    branch: "phase-11c-product-experience",
+    base: "main",
+    sha: "a".repeat(40),
+  };
+let db = new DatabaseSync(":memory:");
+const run = (e = {}, status = "FIX") =>
+  inspect(
+    db,
+    p,
+    {
+      verified: true,
+      number: 1,
+      repo,
+      authorId: 7,
+      appId: 8,
+      id: pr.sha,
+      action: "created",
+      body: "[SEDANI-REVIEW] " + pr.sha + "\n" + status + "\nUntrusted text",
+      ...e,
+    },
+    pr,
+  );
+for (let e of [
+  { verified: false },
+  { authorId: 8 },
+  { appId: 9 },
+  { number: 2 },
+  { repo: "fork" },
+  { edited: true },
+  { body: "[SEDANI-REVIEW] " + "b".repeat(40) + "\nFIX" },
+])
+  assert.equal(run(e), "ignore");
+assert.equal(run(), "triage");
+assert.equal(run(), "ignore");
+pr.sha = "b".repeat(40);
+assert.equal(run(), "triage");
+pr.sha = "c".repeat(40);
+assert.equal(run(), "hold");
+for (let status of ["READY", "DECISION"]) {
+  db = new DatabaseSync(":memory:");
+  assert.equal(run({}, status), status === "READY" ? "approval" : "owner");
+  assert.equal(run(), "hold");
+}
+console.log("14 offline review assertions passed");

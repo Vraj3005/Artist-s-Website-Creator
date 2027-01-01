@@ -1,0 +1,9 @@
+# Project status
+
+Phase 11C is ready for independent prototype review. [Guide](docs/11C.md) · [Recorded checks](docs/11c/results.json) · [11B](docs/Phase11B.md)
+
+01–09 discovery and planning, 10 isolated feasibility studies, 11A visual exploration and 11B component comparison precede this build. The public-safe history starts with 11A-2. Print Lab remains provisional. The shared interface uses Intelligent Canvas with a contextual inspector.
+
+Run npm ci, npm run build, npm test, npm start on Linux with Node 24 and Chromium dependencies. Visit /apps/product/. The root keeps the earlier design library. See [setup](README.md).
+
+Only sample data is appropriate. No real account security, distributed storage, live messaging, AI, checkout or publishing. Review interaction quality, mobile reach, accessibility and channel approval policy. The next proposed stage is 11D template design and validation after approval. No automated merge or deployment.
