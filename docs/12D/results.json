@@ -1,0 +1,110 @@
+[
+  {
+    "label": "start",
+    "width": 320,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "start",
+    "width": 390,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "start",
+    "width": 768,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "start",
+    "width": 1024,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "start",
+    "width": 1440,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "start",
+    "width": 1920,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "studio",
+    "width": 320,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "studio",
+    "width": 390,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "studio",
+    "width": 768,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "studio",
+    "width": 1024,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "studio",
+    "width": 1920,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "studio",
+    "width": 1440,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "review",
+    "width": 320,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "review",
+    "width": 390,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "review",
+    "width": 768,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "review",
+    "width": 1024,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "review",
+    "width": 1440,
+    "overflow": 0,
+    "small": 0
+  },
+  {
+    "label": "review",
+    "width": 1920,
+    "overflow": 0,
+    "small": 0
+  }
+]

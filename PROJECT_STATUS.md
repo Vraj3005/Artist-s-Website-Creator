@@ -1,5 +1,7 @@
 # Project status
 
+[12D connected workspace](docs/Phase_12D.md) · 12A, 12B and 12C merged. Synthetic data only. Technical review required before merge.
+
 [12C portfolio persistence](docs/Phase_12C.md) · 12B merged. Editor connection pending.
 
 [12B identity and setup](docs/Phase_12B.md) · 12A merged. Synthetic local access only.

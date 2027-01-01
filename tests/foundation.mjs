@@ -40,7 +40,9 @@ try {
     ),
     executablePath: await c.executablePath(),
   });
-  const page = await b.newPage();
+  const page = await (
+    await b.newContext({ hasTouch: true, reducedMotion: "reduce" })
+  ).newPage();
   await page.goto(url);
   await page
     .getByRole("status")
@@ -77,7 +79,16 @@ try {
   await page.getByRole("heading", { name: "Fig studies" }).waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "Fig studies" }).waitFor();
+  await (await import("./canvas.mjs")).exercise(page);
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await other.getByText("View test release").click();
+  await page.goto(url);
   await page.getByText("Sign out").click();
+  await other.getByText("Reload workspace").waitFor({ timeout: 5000 });
+  await other.reload();
+  await other.getByLabel("Local one-time code").waitFor({ timeout: 5000 });
+  await other.close();
   await page.getByLabel("Local one-time code").fill(code);
   await page.getByText("Enter studio").click();
   await page

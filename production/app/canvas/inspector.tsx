@@ -1,0 +1,287 @@
+import type { Command, Portfolio } from "../../src/model";
+import { Print } from "./portfolio";
+import { studies, addPrint } from "../../src/studies";
+export type Selection = Portfolio["pages"][number]["sections"][number];
+export function Inspector({
+  draft,
+  denied,
+  selected,
+  select,
+  propose,
+  active,
+}: {
+  draft: Portfolio;
+  denied: string[];
+  selected: Selection;
+  select: (s: string) => void;
+  propose: (c: Command) => void;
+  active: string;
+}) {
+  const page = draft.pages.find((p) => p.sections.includes(selected))!;
+  const item = selected.placements.find((x) => x.id === active);
+  const works = draft.art.filter((a) => !denied.includes(a.id));
+  const used = draft.pages
+    .flatMap((p) => p.sections)
+    .flatMap((s) => s.placements);
+  return (
+    <div className="controls">
+      <h2>Work</h2>
+      <div className="swatches">
+        {studies.map(({ asset, title, alt }) => (
+          <button
+            key={asset}
+            disabled={draft.art.some((a) => a.asset === asset)}
+            onClick={() =>
+              propose(addPrint(studies.find((a) => a.asset === asset)!))
+            }
+          >
+            <Print asset={asset} alt={alt} />
+            {draft.art.some((a) => a.asset === asset) ? "Added" : "+ " + title}
+          </button>
+        ))}
+      </div>
+      {draft.art.map((a) => (
+        <details key={a.id}>
+          <summary>
+            {a.title} ·{" "}
+            {denied.includes(a.id)
+              ? "Withdrawn"
+              : used.filter((p) => p.art === a.id).length + " placements"}
+          </summary>
+          {!denied.includes(a.id) && (
+            <>
+              <button
+                onClick={() =>
+                  propose({ type: "place", art: a.id, section: selected.id })
+                }
+              >
+                Place in {selected.title}
+              </button>
+              <form
+                action={(f) =>
+                  propose({
+                    type: "metadata",
+                    art: a.id,
+                    meta: {
+                      title: String(f.get("title")),
+                      alt: String(f.get("alt")),
+                      medium: a.medium,
+                      credit: String(f.get("credit")),
+                      description: a.description,
+                    },
+                  })
+                }
+              >
+                <label>
+                  Title
+                  <input
+                    name="title"
+                    required
+                    maxLength={120}
+                    defaultValue={a.title}
+                  />
+                </label>
+                <label>
+                  Image description
+                  <input
+                    name="alt"
+                    required
+                    maxLength={120}
+                    defaultValue={a.alt}
+                  />
+                </label>
+                <label>
+                  Credit
+                  <input
+                    name="credit"
+                    required
+                    maxLength={120}
+                    defaultValue={a.credit}
+                  />
+                </label>
+                <button>Review original details</button>
+              </form>
+              <button
+                className="danger"
+                onClick={() => propose({ type: "withdraw", art: a.id })}
+              >
+                Withdraw from all views
+              </button>
+            </>
+          )}
+        </details>
+      ))}
+      {works.length > 0 && (
+        <details>
+          <summary>Collections · {draft.groups.length}</summary>
+          {draft.groups.map((g) => (
+            <p key={g.id}>
+              {g.title} · {g.works.length} works
+            </p>
+          ))}
+          <form
+            action={(f) =>
+              propose({
+                type: "collect",
+                title: String(f.get("title")),
+                works: f.getAll("art").map(String),
+              })
+            }
+          >
+            <label>
+              Collection title
+              <input name="title" required maxLength={120} />
+            </label>
+            {works.map((a) => (
+              <label className="tick" key={a.id}>
+                <input type="checkbox" name="art" value={a.id} />
+                {a.title}
+              </label>
+            ))}
+            <button>Review collection</button>
+          </form>
+        </details>
+      )}
+      <h2>Site</h2>
+      <label>
+        Page and section
+        <select value={selected.id} onChange={(e) => select(e.target.value)}>
+          {draft.pages.map((p) =>
+            p.sections.map((s) => (
+              <option key={s.id} value={s.id}>
+                {p.title} / {s.title}
+              </option>
+            )),
+          )}
+        </select>
+      </label>
+      {item && !denied.includes(item.art) && (
+        <form
+          key={item.id}
+          action={(f) =>
+            propose({
+              type: "crop",
+              placement: item.id,
+              fit: f.get("fit") === "cover" ? "cover" : "contain",
+              x: Number(f.get("x")),
+              y: Number(f.get("y")),
+            })
+          }
+        >
+          <strong>This placement only</strong>
+          <label>
+            Image fit
+            <select name="fit" defaultValue={item.fit}>
+              <option value="contain">Show original</option>
+              <option value="cover">Fill frame</option>
+            </select>
+          </label>
+          <label>
+            Horizontal focus
+            <input type="range" name="x" defaultValue={item.x} />
+          </label>
+          <label>
+            Vertical focus
+            <input type="range" name="y" defaultValue={item.y} />
+          </label>
+          <button>Review framing</button>
+          <button
+            type="button"
+            className="soft"
+            onClick={() => propose({ type: "unplace", placement: item.id })}
+          >
+            Remove this placement
+          </button>
+        </form>
+      )}
+      <button
+        onClick={() =>
+          propose({
+            type: "style",
+            style: draft.profile.style === "night" ? "paper" : "night",
+          })
+        }
+      >
+        {draft.profile.style === "night" ? "Use paper" : "Use night"}
+      </button>
+      <details>
+        <summary>Profile and pages</summary>
+        <form
+          action={(f) =>
+            propose({
+              type: "profile",
+              name: String(f.get("name")),
+              bio: String(f.get("bio")),
+            })
+          }
+        >
+          <label>
+            Display name
+            <input
+              name="name"
+              required
+              maxLength={120}
+              defaultValue={draft.profile.name}
+            />
+          </label>
+          <label>
+            Biography
+            <textarea
+              name="bio"
+              maxLength={3000}
+              defaultValue={draft.profile.bio}
+            />
+          </label>
+          <button>Review profile</button>
+        </form>
+        <form
+          key={selected.id}
+          action={(f) =>
+            propose({
+              type: "heading",
+              section: selected.id,
+              title: String(f.get("title")),
+            })
+          }
+        >
+          <label>
+            Heading
+            <input
+              name="title"
+              required
+              maxLength={120}
+              defaultValue={selected.title}
+            />
+          </label>
+          <button>Review heading</button>
+        </form>
+        <form
+          action={(f) =>
+            propose({ type: "page", title: String(f.get("title")) })
+          }
+        >
+          <label>
+            New page
+            <input name="title" required maxLength={120} />
+          </label>
+          <button>Review page</button>
+        </form>
+        <form
+          action={(f) =>
+            propose({
+              type: "section",
+              page: page.id,
+              title: String(f.get("title")),
+            })
+          }
+        >
+          <label>
+            New section on {page.title}
+            <input name="title" required maxLength={120} />
+          </label>
+          <button>Review section</button>
+        </form>
+      </details>
+    </div>
+  );
+}

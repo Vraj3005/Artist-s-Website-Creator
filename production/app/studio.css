@@ -1,10 +1,19 @@
+@font-face {
+  font-family: Newsreader;
+  src: url("/newsreader.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --pine: #124d3c;
+  --lime: #d9ff79;
+}
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
   background: #f8f8f1;
-  color: #103b32;
+  color: var(--pine);
   font: 1rem/1.55 system-ui;
 }
 main {
@@ -26,7 +35,10 @@ small {
   font: 0.84rem monospace;
 }
 h1 {
-  font: normal clamp(2rem, 6vw, 6rem) / 1.12 Georgia;
+  font:
+    normal clamp(2rem, 6vw, 6rem) / 1.12 Newsreader,
+    Georgia,
+    serif;
   letter-spacing: -0.04em;
 }
 button,
@@ -43,7 +55,7 @@ textarea {
 button {
   cursor: pointer;
   color: white;
-  background: #103b32;
+  background: var(--pine);
 }
 button:hover {
   background: #20594b;
@@ -68,4 +80,14 @@ section {
   padding-block: 1.4rem;
   border-top: 1px solid #a6bdb0;
   overflow-wrap: anywhere;
+}
+.open {
+  display: inline-block;
+  background: var(--lime);
+  color: var(--pine);
+  font-weight: 650;
+  padding: 0.85rem 1.2rem;
+  border-radius: 6px;
+  margin-bottom: 1.2rem;
+  text-decoration: none;
 }
