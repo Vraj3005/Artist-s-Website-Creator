@@ -177,3 +177,41 @@ test("retry the exact initial chat envelope after losing the response", async (t
   const plan = await review(s, q);
   assert.deepEqual(await review(s, q), plan);
 });
+test("placement follows current title across renames and refuses collisions", async (t) => {
+  const { s, ask, section, apply } = await setup(t);
+  const first = (await apply(add)).art[0];
+  const second = (
+    await apply({ ...add, asset: "reed", meta: { ...add.meta, title: "Reed" } })
+  ).art[1];
+  const rename = async (art: string, title: string) =>
+    apply({ type: "metadata", art, meta: { ...add.meta, title } });
+  await rename(first.id, "Ocean");
+  await rename(second.id, "Tide");
+  const plan = await ask({ text: "Place Tide here", section });
+  assert.equal(plan.document.pages[0].sections[0].placements[0].art, second.id);
+  await decide(s, plan.operation, "reject");
+  await rename(first.id, "tIdE");
+  const prior = await workspace(s);
+  await assert.rejects(ask({ text: "Place Tide here", section }), Clarify);
+  assert.deepEqual(await workspace(s), prior);
+});
+test("failed withdrawal rolls back rights and can retry the reviewed change", async (t) => {
+  const { s, apply, section, release, ask } = await setup(t);
+  const art = (await apply(add)).art[0].id;
+  await apply({ type: "place", section, art });
+  await decide(s, (await release()).operation, "publish");
+  const change = await ask({ manual: { type: "withdraw", art } });
+  const prior = await workspace(s);
+  await s.db.query(
+    "alter table decisions add constraint interrupted check(false) not valid",
+  );
+  await assert.rejects(decide(s, change.operation, "accept"), /interrupted/);
+  assert.deepEqual(await workspace(s), prior);
+  await s.db.query("alter table decisions drop constraint interrupted");
+  assert.equal(await decide(s, change.operation, "accept"), 4);
+  assert.equal(await decide(s, change.operation, "accept"), 4);
+  const final = await workspace(s);
+  assert.equal(final.base, 4);
+  assert.equal(final.released?.art.length, 0);
+  assert.deepEqual(final.withdrawn, [art]);
+});

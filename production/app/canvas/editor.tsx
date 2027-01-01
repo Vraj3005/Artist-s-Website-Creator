@@ -1,14 +1,18 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { send, type Action } from "./actions";
-import { studies } from "../../src/studies";
+import { studies, resolveTitle } from "../../src/studies";
 import { Inspector } from "./inspector";
 import { PortfolioView, Print } from "./portfolio";
 import type { Studio, Review } from "../../src/releases";
 import type { Request, Intent } from "../../src/brief";
 import type { Portfolio } from "../../src/model";
 
-function summary(plan: Review, base: Portfolio | null) {
+function summary(
+  plan: Review,
+  base: Portfolio | null,
+  released: Portfolio | null,
+) {
   const op = plan.intent;
   const model = plan.document;
   const pages = model.pages;
@@ -86,7 +90,18 @@ function summary(plan: Review, base: Portfolio | null) {
         "Permanently hide " +
         work(op.art) +
         " in draft and every release, including restored versions. This cannot be undone. " +
-        affected(op.art)
+        "Draft · " +
+        affected(op.art) +
+        ". Test release · " +
+        (released?.pages
+          .flatMap((p) =>
+            p.sections.flatMap((s) =>
+              s.placements
+                .filter((x) => x.art === op.art)
+                .map(() => p.title + " / " + s.title),
+            ),
+          )
+          .join(", ") || "No placements")
       );
     case "restore":
       return (
@@ -107,7 +122,15 @@ function summary(plan: Review, base: Portfolio | null) {
       );
   }
 }
-function ReviewDetails({ plan, old }: { plan: Review; old: Portfolio | null }) {
+function ReviewDetails({
+  plan,
+  old,
+  released,
+}: {
+  plan: Review;
+  old: Portfolio | null;
+  released: Portfolio | null;
+}) {
   const i = plan.intent;
   const work =
     i.type === "add"
@@ -117,7 +140,7 @@ function ReviewDetails({ plan, old }: { plan: Review; old: Portfolio | null }) {
         : null;
   return (
     <>
-      <p>{summary(plan, old)}</p>
+      <p>{summary(plan, old, released)}</p>
       {work && (
         <div className="workDetail">
           <Print {...work} />
@@ -229,6 +252,12 @@ export default function Editor({ initial, w }: { initial: Studio; w: string }) {
   }, [plan]);
   async function run(action: Action) {
     if (running.current) return;
+    const withdrawing =
+      action.kind === "decision" &&
+      action.result === "accept" &&
+      plan?.intent.type === "withdraw";
+    // The server may commit even when the browser never receives its reply.
+    if (withdrawing) channel.current?.postMessage("withdrawal-pending");
     running.current = true;
     setBusy(true);
     setRetry(null);
@@ -271,6 +300,7 @@ export default function Editor({ initial, w }: { initial: Studio; w: string }) {
       setRetry(action);
     } finally {
       setBusy(false);
+      if (withdrawing) channel.current?.postMessage("refresh-required");
       running.current = false;
     }
   }
@@ -318,11 +348,12 @@ export default function Editor({ initial, w }: { initial: Studio; w: string }) {
         ...studies
           .filter((a) => !draft.art.some((x) => x.asset === a.asset))
           .map((a) => "Add " + a.title + " to Work"),
-        ...studies
-          .filter((a) =>
-            draft.art.some(
-              (x) => x.asset === a.asset && !withdrawn.includes(x.id),
-            ),
+        ...draft.art
+          .filter(
+            (a) =>
+              !withdrawn.includes(a.id) &&
+              !/[\r\n]/.test(a.title) &&
+              resolveTitle(draft.art, a.title).length === 1,
           )
           .map((a) => "Place " + a.title + " here"),
         ...(base > 1 ? ["Undo my last change"] : []),
@@ -368,7 +399,11 @@ export default function Editor({ initial, w }: { initial: Studio; w: string }) {
                   {publication ? "Test publication" : "Your proposal"}
                 </h1>
                 {last && <q>{last}</q>}
-                <ReviewDetails plan={plan} old={draft} />
+                <ReviewDetails
+                  plan={plan}
+                  old={draft}
+                  released={studio.released}
+                />
                 {comparing && (
                   <button
                     className="soft"

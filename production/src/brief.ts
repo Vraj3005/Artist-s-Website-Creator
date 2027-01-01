@@ -1,4 +1,5 @@
 import { studies, addPrint } from "./studies";
+import { resolveTitle } from "./studies";
 import { z } from "zod";
 import { id, revision } from "./domain";
 import {
@@ -53,11 +54,11 @@ export function understand(request: Request, draft: Portfolio | null): Intent {
     if (draft.art.some((x) => x.asset === sample.asset)) throw new Clarify();
     return addPrint(sample);
   }
-  const found = /^place (tide|loam|reed) here$/.exec(phrase);
+  const found = /^place (.{1,120}) here$/u.exec(phrase);
   if (found && input.section) {
     if (!sections(draft).some((x) => x.id === input.section))
       throw new Conflict();
-    const works = draft.art.filter((x) => x.asset === found[1]);
+    const works = resolveTitle(draft.art, found[1]);
     if (works.length !== 1) throw new Clarify();
     return { type: "place", section: input.section, art: works[0].id };
   }

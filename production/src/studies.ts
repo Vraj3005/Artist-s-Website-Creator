@@ -28,3 +28,11 @@ export function addPrint({ asset, title, alt }: (typeof studies)[number]) {
     },
   } as const;
 }
+
+export function resolveTitle<T extends { title: string }>(
+  works: T[],
+  title: string,
+) {
+  const key = (s: string) => s.normalize("NFC").toLowerCase();
+  return works.filter((work) => key(work.title) === key(title));
+}

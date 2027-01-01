@@ -136,22 +136,96 @@ export async function exercise(p) {
     await click("View draft");
     await click("Undo my last change");
     await accepted(8);
+    await click("Edit placement of Tide");
+    await click("Remove this placement");
+    await accepted(9);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.locator("summary").filter({ hasText: "Tide" }).click();
+    await click("Withdraw from all views");
+    await see("Permanently hide");
+    const impact = await p.locator(".proof").innerText();
+    await click("Reject");
+    await see("Discarded");
     const tab = await p.context().newPage();
     await tab.goto(p.url());
     await tab.getByText("View test release").click();
-    await p.setViewportSize({ width: 390, height: 844 });
-    await click("Inspect");
+    assert.equal(await tab.locator(".folio img").count(), 2);
     await p.locator("summary").filter({ hasText: "Tide" }).click();
     await click("Withdraw from all views");
+    await p.route("**/canvas?*", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      const r = await route.fetch();
+      assert.equal(r.status(), 200);
+      await route.abort("failed");
+    });
     await click("Confirm withdrawal");
-    await see("Saved to draft · r9");
-    await tab.getByText("Reload workspace").waitFor({ timeout: 4000 });
+    await see("Retry same request");
+    await p.unroute("**/canvas?*");
+    const masked = await tab
+      .getByText("Reload workspace")
+      .waitFor({ timeout: 1800 })
+      .then(
+        () => true,
+        () => false,
+      );
+    console.log(
+      "Withdrawal before retry",
+      masked,
+      "separate impacts",
+      impact.includes("Draft · No placements"),
+      impact.includes("Test release · Home / Selected works"),
+    );
+    assert.ok(masked);
+    assert.equal(await tab.locator(".folio img").count(), 0);
+    assert.ok(impact.includes("Draft · No placements"));
+    assert.ok(impact.includes("Test release · Home / Selected works"));
+    await click("Retry same request");
+    await see("Saved to draft · r10");
     await tab.reload();
     await tab.getByText("View test release").click();
     assert.equal(await tab.locator(".folio img").count(), 1);
     await tab.close();
     await p.reload();
-    await see("Draft r9");
+    await see("Draft r10");
+    await click("History");
+    await p.getByLabel("Earlier revision").fill("8");
+    await click("Preview restoration");
+    await accepted(11);
+    assert.equal(await p.locator(".folio img").count(), 1);
+    await click("View test release");
+    assert.equal(await p.locator(".folio img").count(), 1);
+    await click("View draft");
+    await click("Talk");
+    await click("Add Loam to Work");
+    await accepted(12);
+    const rename = async (from, to, rev) => {
+      await click("Inspect");
+      await p.locator("summary").filter({ hasText: from }).click();
+      await p
+        .getByLabel("Title", { exact: true })
+        .filter({ visible: true })
+        .fill(to);
+      await click("Review original details");
+      await accepted(rev);
+      await click("Talk");
+    };
+    await rename("Reed", "Forest", 13);
+    await rename("Loam", "Reed", 14);
+    await click("Place Reed here");
+    await see("Your proposal");
+    assert.match(
+      await p.locator(".folio img").last().getAttribute("src"),
+      /loam/,
+    );
+    await click("Reject");
+    await see("Discarded");
+    await rename("Forest", "Reed", 15);
+    assert.equal(await by("Place Reed here").count(), 0);
+    await p.getByLabel("Describe a change").fill("Place Reed here");
+    await click("Preview instruction ↗");
+    await see("Choose a suggested instruction");
+    await p.reload();
+    await see("Draft r15");
     assert.equal(await p.locator(".folio img").count(), 1);
     assert.deepEqual(errors, []);
     assert.equal(report.length, 18);

@@ -32,3 +32,13 @@ Do the owner checks, immutable review, separate publication and privacy enforcem
 ## Clean checkout
 
 During a review pause this milestone was staged separately on top of the exact 12C commit. After 12C merged, the parent tree was verified identical to merged main before submitting 12D. A separate checkout of 8e9f695 installed both lockfiles and built against a new local database. Migration counts were 5 on first run and 0 on repeat. All 17 platform tests, the browser journey, legacy npm test, editions and experience suites passed. That includes 6 release, 9 privacy and 3 impact checks plus 132 directed switches and returns. Browser tests ran locally, not on GitHub Actions. Active polling was verified across milestones. The installed team CLI could not reach a local team server, and this session did not demonstrate idle wakeup.
+
+## Review correction 1
+
+Independent static review flagged three defects. Before changing source we observed a tab still showing the released work after dropping the withdrawal response, an impact summary missing the live-only placement and an incorrect artwork ID when two prints were renamed. The augmented browser regression initially recorded three false checks for masking and separate impacts. A PostgreSQL-backed title test separately failed on the selected ID.
+
+- Withdrawal now invalidates active same-origin editor tabs at confirmation and again on completion or uncertainty. They require reloading saved state. The browser test suppresses the acknowledgment after the server commits. It checks the other tab before retry, one new revision after retry and exclusion after reload and restoration. A database test forces failure while recording the decision, verifies transaction rollback, then retries the same proposal. BroadcastChannel cannot guarantee refresh on disconnected browsers or erase previously delivered content.
+- Irreversible impact review resolves page and section placements independently in the draft and the currently filtered test release, matching the original ID. Removing the draft placement leaves a released copy. Rejecting withdrawal leaves that copy intact.
+- Suggestions and bounded “Place … here” commands now resolve the current normalized title. Duplicate titles require manual selection. Swapped and colliding titles exercise both browser and database paths. The original sample asset labels remain the names of the three intake options.
+- Nineteen local platform tests passed. Type checking, Next build, six-width samples, axe checks and the extended two-tab browser workflow passed. Earlier screenshots and timing observations reference the original 12D submission.
+- The full inherited npm test, editions and experience suites also passed after this correction.
