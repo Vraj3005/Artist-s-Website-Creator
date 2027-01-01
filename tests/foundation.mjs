@@ -3,6 +3,20 @@ import c from "@sparticuz/chromium";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
+import { createRequire } from "node:module";
+const { tsImport } = createRequire(
+  new URL("../production/package.json", import.meta.url),
+)("tsx/esm/api");
+process.env.SEDANI_LOCAL_LOGIN = "enabled";
+const { issue } = await tsImport(
+  "../production/src/identity.ts",
+  import.meta.url,
+);
+const { connect } = await tsImport(
+  "../production/src/database.ts",
+  import.meta.url,
+);
+const db = connect();
 const server = spawn(
   process.execPath,
   ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "8167"],
@@ -51,7 +65,28 @@ try {
     [],
   );
   console.log("Local status, six widths and axe passed");
+  page.setDefaultTimeout(6000);
+  const code = await issue(
+    db,
+    "sample" + crypto.randomUUID().replace(/[^a-f]/g, ""),
+  );
+  await page.getByLabel("Local one-time code").fill(code);
+  await page.getByText("Enter studio").click();
+  await page.getByLabel("Workspace name").fill("Fig studies");
+  await page.getByText("Rename").click();
+  await page.getByRole("heading", { name: "Fig studies" }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Fig studies" }).waitFor();
+  await page.getByText("Sign out").click();
+  await page.getByLabel("Local one-time code").fill(code);
+  await page.getByText("Enter studio").click();
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "Request declined" })
+    .waitFor();
+  console.log("Local login, rename, refresh, logout, replay denied");
 } finally {
   await b?.close();
   server.kill();
+  await db.end();
 }

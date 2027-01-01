@@ -1,5 +1,9 @@
 # Change record
 
+## 12B · Local identities
+
+Added local sign-in, expiry, ownership and scoped workspace grants.
+
 ## 12A · Production foundations
 
 Added the separate Next application, PostgreSQL migrations, leased job queue and milestone review gates.

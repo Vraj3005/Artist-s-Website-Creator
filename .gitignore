@@ -9,3 +9,4 @@ private/
 .next/
 *.tsbuildinfo
 next-env.d.ts
+.local-code

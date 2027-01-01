@@ -1,5 +1,7 @@
 # Project status
 
+[12B identity and setup](docs/Phase_12B.md) · 12A merged. Synthetic local access only.
+
 [12A · Engineering foundation](docs/Phase_12A.md) · Local development only. 11E merged. Identity follows verified technical review.
 
 ## Historical record
