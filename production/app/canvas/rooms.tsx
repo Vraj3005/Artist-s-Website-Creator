@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Print, PortfolioView } from "./portfolio";
 import type { Studio } from "../../src/releases";
+import { designs } from "../../src/appearance";
 import { editions } from "../editions";
+import type { Intent } from "../../src/brief";
 const services = {
   Analytics:
     "Visitor measurement is off. There is no tracking script on test releases.",
@@ -31,6 +33,7 @@ export default function Rooms({
   studio,
   move,
   inspect,
+  manual,
   ask,
   disabled,
   notice,
@@ -41,6 +44,7 @@ export default function Rooms({
   studio: Studio;
   move: (s: string, mobile?: boolean) => void;
   inspect: (id?: string) => void;
+  manual: (cmd: Intent) => void;
   ask: (q: string) => void;
   disabled: boolean;
   notice: string;
@@ -120,6 +124,27 @@ export default function Rooms({
           <div>
             <small>02 / STUDIO NOTES</small>
             <h2>Where next?</h2>
+            <p>Try a local instruction</p>
+            <button
+              disabled={disabled}
+              onClick={() =>
+                ask(
+                  m
+                    ? "Use " +
+                        (m.profile.design === "Afterlight"
+                          ? "Quiet Wall"
+                          : "Afterlight")
+                    : "Create my portfolio",
+                )
+              }
+            >
+              {m
+                ? "Use " +
+                  (m.profile.design === "Afterlight"
+                    ? "Quiet Wall"
+                    : "Afterlight")
+                : "Create my portfolio"}
+            </button>
             <p>
               {art.length} available works · {m?.groups.length ?? 0} collections
             </p>
@@ -241,7 +266,21 @@ export default function Rooms({
                 loading="lazy"
               />
               <h2>{name}</h2>
-              <small>{field} · Preview only</small>
+              <small>
+                {field} · {i < 3 ? "Working layout" : "Preview only"}
+              </small>
+              {i < 3 && m && (
+                <button
+                  disabled={disabled || m.profile.design === name}
+                  onClick={() =>
+                    manual({ type: "template", design: designs[i] })
+                  }
+                >
+                  {m.profile.design === name
+                    ? "Current layout"
+                    : "Preview " + name}
+                </button>
+              )}
               <p>{caption}</p>
             </div>
           ))}

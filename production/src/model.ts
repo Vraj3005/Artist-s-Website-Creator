@@ -1,6 +1,9 @@
+import { designs } from "./appearance";
 import { studies, addPrint } from "./studies";
 import { z } from "zod";
 import { id } from "./domain";
+const design = z.enum(designs);
+const face = z.enum(["Inherited", "Serif", "Sans"]);
 const title = z.string().trim().min(1).max(120);
 const text = z.string().max(3000);
 const asset = z.enum(["tide", "loam", "reed"]);
@@ -23,7 +26,13 @@ const section = z.strictObject({
 const page = z.strictObject({ id, title, sections: z.array(section).max(20) });
 const art = meta.extend({ id, media: id, asset });
 const group = z.strictObject({ id, title, works: z.array(id).max(100) });
-const profile = z.strictObject({ name: title, bio: text, style });
+const profile = z.strictObject({
+  name: title,
+  bio: text,
+  style,
+  design: design.optional(),
+  face: face.optional(),
+});
 export const documentModel = z
   .strictObject({
     profile,
@@ -71,8 +80,11 @@ export const command = z.discriminatedUnion("type", [
     name: title,
     bio: text.optional(),
     style: style.optional(),
+    design: design.optional(),
     sample: z.boolean().optional(),
   }),
+  z.strictObject({ type: z.literal("template"), design }),
+  z.strictObject({ type: z.literal("font"), face }),
   z.strictObject({ type: z.literal("profile"), name: title, bio: text }),
   z.strictObject({ type: z.literal("style"), style }),
   z.strictObject({ type: z.literal("add"), asset, meta }),
@@ -125,6 +137,7 @@ export function prepare(previous: Portfolio | null, cmd: Command): Portfolio {
       profile: {
         name: cmd.name,
         bio: cmd.bio ?? "",
+        ...(cmd.design ? { design: cmd.design } : {}),
         style: cmd.style ?? "paper",
       },
       pages: [createPage("Home")],
@@ -144,6 +157,12 @@ export function prepare(previous: Portfolio | null, cmd: Command): Portfolio {
   }
   const m = structuredClone(requireItem(previous ?? undefined));
   switch (cmd.type) {
+    case "template":
+      m.profile.design = cmd.design;
+      break;
+    case "font":
+      m.profile.face = cmd.face;
+      break;
     case "style":
       m.profile.style = cmd.style;
       break;

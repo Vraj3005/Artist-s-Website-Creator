@@ -1,5 +1,13 @@
 # Sedani · Artist website studies
 
+## Artist studio · Phase 13
+
+[Print Lab](docs/Phase_13A.md) → [Setup](docs/Phase_13B.md) → [Workspace](docs/Phase_13C.md) → [Templates and recovery](docs/Phase_13D.md)
+
+Use Node 24 and an isolated local PostgreSQL database. Run `npm ci` in both the root and production/. Follow the 12A configuration and 12B local sign-in instructions below. Run `npm run migrate` and `npm run dev` in production/. Begin at / and use /access for local entry. Use only synthetic names, texts and the included sample artworks.
+
+For verification run `npm run check`, `npm test` and `npm run build` in production/. From the root run `node tests/review.mjs`, `node tests/connected.mjs` and `node tests/foundation.mjs` serially. For landing tests start the built app with local login enabled on loopback port 8189 and run `PRESS_PORT=8189 node tests/press.mjs` from the root. The guest preview has a separate restricted configuration. Never expose local operator login.
+
 [Connected canvas instructions](docs/Phase_12D.md)
 
 [Local sign-in instructions](docs/Phase_12B.md)

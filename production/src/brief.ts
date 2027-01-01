@@ -1,3 +1,4 @@
+import { designs } from "./appearance";
 import { studies, addPrint } from "./studies";
 import { resolveTitle } from "./studies";
 import { z } from "zod";
@@ -43,6 +44,8 @@ export function understand(request: Request, draft: Portfolio | null): Intent {
       return { type: "start", name: "Mira Vale" };
     throw new Clarify();
   }
+  const design = designs.find((d) => phrase === "use " + d.toLowerCase());
+  if (design) return { type: "template", design };
   if (phrase === "make it darker") return { type: "style", style: "night" };
   if (phrase === "use a light background")
     return { type: "style", style: "paper" };

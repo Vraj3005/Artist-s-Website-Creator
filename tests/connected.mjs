@@ -243,6 +243,232 @@ try {
   await hit("Accept draft");
   await see("Saved to draft · r3");
   await compareSurface("cover", "50% 100%");
+  await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+  const differences = [];
+  const inspectLayout = async (design) => {
+    await hit("Preview");
+    const article = page.locator(".folio");
+    assert.equal(await article.getAttribute("data-design"), design);
+    for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 860 });
+      await page.evaluate(() =>
+        Promise.all(
+          [...document.querySelectorAll(".folio img")].map((img) =>
+            img.decode(),
+          ),
+        ),
+      );
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        ),
+        0,
+      );
+      assert.ok(
+        await article.evaluate((el) =>
+          [...el.querySelectorAll(".mat img")].every(
+            (img) => Math.abs(img.height - img.parentElement.clientHeight) <= 1,
+          ),
+        ),
+      );
+      if ([390, 1440].includes(width)) {
+        const issues = await page.evaluate(async () =>
+          (await axe.run()).violations.map((v) => [v.id, v.nodes[0].target]),
+        );
+        console.log(design, width, issues);
+        assert.deepEqual(issues, []);
+      }
+      if (process.env.SHOTS && [390, 1440].includes(width))
+        await article.screenshot({
+          path: process.env.SHOTS + "/" + design.split(" ")[0] + width + ".jpg",
+        });
+    }
+    await hit("Mobile width");
+    const geometry = [];
+    for (const width of [1440, 500]) {
+      await page.setViewportSize({ width, height: 860 });
+      geometry.push(
+        await article.evaluate((el) => {
+          const heading = getComputedStyle(el.querySelector("h2"));
+          return [
+            el.parentElement.clientWidth,
+            getComputedStyle(el.querySelector(".folioTitle")).marginTop,
+            heading.marginTop,
+            heading.marginBottom,
+            el.querySelector(".mat").getBoundingClientRect().top -
+              el.getBoundingClientRect().top,
+          ];
+        }),
+      );
+    }
+    console.log("Phone spacing", design, geometry);
+    assert.equal(geometry[0][0], 375);
+    if (JSON.stringify(geometry[0]) !== JSON.stringify(geometry[1]))
+      differences.push(design);
+    await page.setViewportSize({ width: 1440, height: 860 });
+    await hit("Desktop width");
+    await hit("Site");
+  };
+
+  await inspectLayout("Afterlight");
+  await hit("Templates");
+  await hit("Preview Folio No. 1");
+  await hit("Show before");
+  await hit("Show proposed");
+  await hit("Accept draft");
+  await see("Saved to draft · r4");
+
+  await inspectLayout("Folio No. 1");
+  await hit("Home");
+  await page.locator("input[name=command]").fill("Use Quiet Wall");
+  await hit("Review instruction →");
+  await hit("Accept draft");
+  await see("Saved to draft · r5");
+
+  await inspectLayout("Quiet Wall");
+  await hit("Phone preview");
+  await hit("Review publication ↗");
+  await see("Quiet Wall · paper · Inherited type");
+  await hit("Confirm test publication");
+  await see("Test release 1 / r5");
+  await hit("Home");
+  await page.reload();
+  await hit("Continue editing ↗");
+  await hit("History");
+  await page.getByLabel("Earlier revision").fill("1");
+  await hit("Preview restoration");
+  await see("Afterlight · night · Inherited type");
+  await hit("Accept draft");
+  await see("Saved to draft · r6");
+  assert.equal(
+    await page.locator(".folio").getAttribute("data-design"),
+    "Afterlight",
+  );
+  assert.equal(await page.locator(".folio img").count(), 3);
+  await hit("View test release");
+  assert.equal(
+    await page.locator(".folio").getAttribute("data-design"),
+    "Quiet Wall",
+  );
+  await hit("View draft");
+  await hit("Inspect");
+  const profile = page.getByText("Profile and pages", { exact: true });
+  await profile.click();
+  const name = page.getByLabel("Display name", { exact: true });
+  const biography = page.getByRole("textbox", {
+    name: "Biography",
+    exact: true,
+  });
+  await name.fill("Unsubmitted name");
+  await biography.fill("Unsubmitted biography");
+  const heading = page.getByLabel("Heading", { exact: true });
+  const newPage = page.getByLabel("New page", { exact: true });
+  const newSection = page.getByLabel("New section on Home");
+  await heading.fill("Coastal paintings");
+  await newPage.fill("Archive");
+  await newSection.fill("Early paintings");
+  const inputs = [];
+  for (const choice of ["Reject", "Accept draft"]) {
+    await page.getByLabel("Typography").selectOption("Sans");
+    await see("Typography → Sans");
+    await hit(choice);
+    const accepted = choice === "Accept draft";
+    await see(accepted ? "Saved to draft · r7" : "Discarded");
+    await see(accepted ? "Draft r7" : "Draft r6");
+    await profile.click();
+    assert.equal(
+      await page.getByLabel("Typography").inputValue(),
+      accepted ? "Sans" : "Inherited",
+    );
+    assert.equal(
+      await page.locator(".mast strong").textContent(),
+      "June North",
+    );
+    assert.equal(await page.locator(".folio .bio").count(), 0);
+    assert.equal(await name.inputValue(), "Unsubmitted name");
+    assert.equal(await biography.inputValue(), "Unsubmitted biography");
+    inputs.push([
+      await heading.inputValue(),
+      await newPage.inputValue(),
+      await newSection.inputValue(),
+    ]);
+    assert.equal(
+      await page.locator(".folio h2").first().textContent(),
+      "Selected works",
+    );
+  }
+  await hit("Review profile");
+  await see("Unsubmitted biography");
+  await hit("Reject");
+  await see("Discarded");
+  assert.deepEqual(differences, []);
+  console.log("Inspector edits", inputs);
+  await profile.click();
+  await hit("Discard profile edits");
+  await name.fill("Reviewed name");
+  await hit("Review profile");
+  await see("Change the site name");
+  await page.reload();
+  await hit("Inspect");
+  await profile.click();
+  await biography.fill("Written after reload");
+  await page
+    .getByRole("button", { name: /Resume review/ })
+    .first()
+    .click();
+  await see("Reviewed name");
+  await hit("Accept draft");
+  await see("Saved to draft · r8");
+  await profile.click();
+  assert.equal(await name.inputValue(), "Reviewed name");
+  assert.equal(await page.locator(".folio .bio").count(), 0);
+  assert.equal(await biography.inputValue(), "Written after reload");
+  await hit("Review profile");
+  await see("Change the site name");
+  // Suppress the acknowledgment after commitment, then retry the same edit.
+  let dropped = false;
+  await page.route("**/canvas?*", async (route) => {
+    if (dropped || route.request().method() !== "POST")
+      return route.continue();
+    const response = await route.fetch();
+    assert.equal(response.status(), 200);
+    dropped = true;
+    await route.abort("failed");
+  });
+  await hit("Accept draft");
+  await hit("Retry same request");
+  assert.ok(dropped);
+  await page.unroute("**/canvas?*");
+  await see("Saved to draft · r9");
+  await profile.click();
+  assert.equal(await page.getByText("Discard profile edits").count(), 0);
+  assert.equal(
+    await page.locator(".folio .bio").textContent(),
+    "Written after reload",
+  );
+  assert.deepEqual(
+    inputs,
+    Array(2).fill(["Coastal paintings", "Archive", "Early paintings"]),
+  );
+  await heading.fill("Only on Home");
+  await newSection.fill("Only here");
+  await newPage.fill("Archive");
+  await hit("Review page");
+  await hit("Accept draft");
+  await see("Saved to draft · r10");
+  await profile.click();
+  assert.equal(await newPage.inputValue(), "");
+  const selector = page.getByLabel("Page and section");
+  await selector.selectOption({ index: 1 });
+  assert.equal(await heading.inputValue(), "Selected works");
+  assert.equal(
+    await page.getByLabel("New section on Archive").inputValue(),
+    "",
+  );
+  await selector.selectOption({ index: 0 });
+  assert.equal(await heading.inputValue(), "Only on Home");
+  assert.equal(await newSection.inputValue(), "Only here");
+  console.log("All three layouts, publication and draft recovery passed");
   assert.deepEqual(errors, []);
   console.log("Workspace handoff and draft persistence passed");
 } finally {

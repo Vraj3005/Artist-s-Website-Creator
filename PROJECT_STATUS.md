@@ -1,5 +1,7 @@
 # Project status
 
+[13D templates and recovery](docs/Phase_13D.md) · 13A–C merged. Three connected layouts and nine references. Existing 132 feature IDs and 47 proofs unchanged. Human validation and production services outstanding.
+
 [13C artist workspace](docs/Phase_13C.md) · 13B merged. Private drafts and local test releases.
 
 [13B onboarding](docs/Phase_13B.md) · [13A Print Lab](docs/Phase_13A.md) merged. Synthetic local workspaces only.
