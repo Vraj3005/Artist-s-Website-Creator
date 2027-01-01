@@ -1,5 +1,9 @@
 # Change record
 
+## 12C · Portfolio revisions
+
+Added typed commands, durable references, replay checks and immutable revision parts.
+
 ## 12B · Local identities
 
 Added local sign-in, expiry, ownership and scoped workspace grants.
