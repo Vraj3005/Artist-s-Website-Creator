@@ -132,7 +132,6 @@ for (const phase of ["12A", "12B", "12C", "12D", "13A", "13B", "13C", "13D"]) {
     p.headSha = pr.sha = "4".repeat(40);
     assert.equal(check("FIX"), "hold");
     assert.equal(run({ number: p.pr }, "READY"), "hold");
-    assert.equal(check(terminal), terminal === "READY" ? "preflight" : "owner");
     if (phase.startsWith("13")) {
       const lines = [
         "[SEDANI-REVIEW] " + pr.sha,
@@ -157,9 +156,20 @@ for (const phase of ["12A", "12B", "12C", "12D", "13A", "13B", "13C", "13D"]) {
         [...lines.slice(0, 3), "Standing merge authorized for Phase 12D"],
         [...lines, lines[0]],
         [...lines, "FIX"],
+        [...lines, "DECISION"],
+        [...lines, "READY"],
       ])
-        assert.equal(check("READY", { body: bad.join("\n") }), "hold");
+        for (const separator of ["\n", "\r\n"]) {
+          assert.equal(check("READY", { body: bad.join(separator) }), "hold");
+          assert.equal(
+            db
+              .prepare("select count(*) n from reviews where pr=? and sha=?")
+              .get(p.pr, pr.sha).n,
+            0,
+          );
+        }
     }
+    assert.equal(check(terminal), terminal === "READY" ? "preflight" : "owner");
     assert.equal(check(terminal), "hold");
   }
 }
