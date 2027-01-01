@@ -361,6 +361,13 @@ try {
   });
   await name.fill("Unsubmitted name");
   await biography.fill("Unsubmitted biography");
+  const heading = page.getByLabel("Heading", { exact: true });
+  const newPage = page.getByLabel("New page", { exact: true });
+  const newSection = page.getByLabel("New section on Home");
+  await heading.fill("Coastal paintings");
+  await newPage.fill("Archive");
+  await newSection.fill("Early paintings");
+  const inputs = [];
   for (const choice of ["Reject", "Accept draft"]) {
     await page.getByLabel("Typography").selectOption("Sans");
     await see("Typography → Sans");
@@ -380,12 +387,87 @@ try {
     assert.equal(await page.locator(".folio .bio").count(), 0);
     assert.equal(await name.inputValue(), "Unsubmitted name");
     assert.equal(await biography.inputValue(), "Unsubmitted biography");
+    inputs.push([
+      await heading.inputValue(),
+      await newPage.inputValue(),
+      await newSection.inputValue(),
+    ]);
+    assert.equal(
+      await page.locator(".folio h2").first().textContent(),
+      "Selected works",
+    );
   }
   await hit("Review profile");
   await see("Unsubmitted biography");
   await hit("Reject");
   await see("Discarded");
   assert.deepEqual(differences, []);
+  console.log("Inspector edits", inputs);
+  await profile.click();
+  await hit("Discard profile edits");
+  await name.fill("Reviewed name");
+  await hit("Review profile");
+  await see("Change the site name");
+  await page.reload();
+  await hit("Inspect");
+  await profile.click();
+  await biography.fill("Written after reload");
+  await page
+    .getByRole("button", { name: /Resume review/ })
+    .first()
+    .click();
+  await see("Reviewed name");
+  await hit("Accept draft");
+  await see("Saved to draft · r8");
+  await profile.click();
+  assert.equal(await name.inputValue(), "Reviewed name");
+  assert.equal(await page.locator(".folio .bio").count(), 0);
+  assert.equal(await biography.inputValue(), "Written after reload");
+  await hit("Review profile");
+  await see("Change the site name");
+  // Suppress the acknowledgment after commitment, then retry the same edit.
+  let dropped = false;
+  await page.route("**/canvas?*", async (route) => {
+    if (dropped || route.request().method() !== "POST")
+      return route.continue();
+    const response = await route.fetch();
+    assert.equal(response.status(), 200);
+    dropped = true;
+    await route.abort("failed");
+  });
+  await hit("Accept draft");
+  await hit("Retry same request");
+  assert.ok(dropped);
+  await page.unroute("**/canvas?*");
+  await see("Saved to draft · r9");
+  await profile.click();
+  assert.equal(await page.getByText("Discard profile edits").count(), 0);
+  assert.equal(
+    await page.locator(".folio .bio").textContent(),
+    "Written after reload",
+  );
+  assert.deepEqual(
+    inputs,
+    Array(2).fill(["Coastal paintings", "Archive", "Early paintings"]),
+  );
+  await heading.fill("Only on Home");
+  await newSection.fill("Only here");
+  await newPage.fill("Archive");
+  await hit("Review page");
+  await hit("Accept draft");
+  await see("Saved to draft · r10");
+  await profile.click();
+  assert.equal(await newPage.inputValue(), "");
+  const selector = page.getByLabel("Page and section");
+  await selector.selectOption({ index: 1 });
+  assert.equal(await heading.inputValue(), "Selected works");
+  assert.equal(
+    await page.getByLabel("New section on Archive").inputValue(),
+    "",
+  );
+  await selector.selectOption({ index: 0 });
+  assert.equal(await heading.inputValue(), "Only on Home");
+  assert.equal(await newSection.inputValue(), "Only here");
   console.log("All three layouts, publication and draft recovery passed");
   assert.deepEqual(errors, []);
   console.log("Workspace handoff and draft persistence passed");

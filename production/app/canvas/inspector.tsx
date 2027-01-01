@@ -2,10 +2,15 @@ import type { Command, Portfolio } from "../../src/model";
 import { Print } from "./portfolio";
 import { studies, addPrint } from "../../src/studies";
 export type Selection = Portfolio["pages"][number]["sections"][number];
-type ProfileEdits = Partial<Pick<Portfolio["profile"], "name" | "bio">>;
+export type Edits = Partial<
+  Record<
+    "name" | "bio" | "page" | `heading:${string}` | `section:${string}`,
+    string
+  >
+>;
 export function Inspector({
-  profileEdits,
-  editProfile,
+  edits,
+  editFields,
   draft,
   denied,
   selected,
@@ -13,8 +18,8 @@ export function Inspector({
   propose,
   active,
 }: {
-  profileEdits: ProfileEdits;
-  editProfile: (edits: ProfileEdits) => void;
+  edits: Edits;
+  editFields: (edits: Edits) => void;
   draft: Portfolio;
   denied: string[];
   selected: Selection;
@@ -23,6 +28,8 @@ export function Inspector({
   active: string;
 }) {
   const page = draft.pages.find((p) => p.sections.includes(selected))!;
+  const headingKey = `heading:${selected.id}` as const;
+  const sectionKey = `section:${page.id}` as const;
   const item = selected.placements.find((x) => x.id === active);
   const works = draft.art.filter((a) => !denied.includes(a.id));
   const used = draft.pages
@@ -213,6 +220,14 @@ export function Inspector({
       </button>
       <details>
         <summary>Profile and pages</summary>
+        {(edits.page !== undefined ||
+          edits[headingKey] !== undefined ||
+          edits[sectionKey] !== undefined) && (
+          <small>
+            Page fields are unsaved in this tab. Review separately before
+            reloading.
+          </small>
+        )}
         <label>
           Typography
           <select
@@ -244,10 +259,8 @@ export function Inspector({
               name="name"
               required
               maxLength={120}
-              value={profileEdits.name ?? draft.profile.name}
-              onChange={(e) =>
-                editProfile({ ...profileEdits, name: e.target.value })
-              }
+              value={edits.name ?? draft.profile.name}
+              onChange={(e) => editFields({ ...edits, name: e.target.value })}
             />
           </label>
           <label>
@@ -255,14 +268,12 @@ export function Inspector({
             <textarea
               name="bio"
               maxLength={3000}
-              value={profileEdits.bio ?? draft.profile.bio}
-              onChange={(e) =>
-                editProfile({ ...profileEdits, bio: e.target.value })
-              }
+              value={edits.bio ?? draft.profile.bio}
+              onChange={(e) => editFields({ ...edits, bio: e.target.value })}
             />
           </label>
           <button>Review profile</button>
-          {Object.keys(profileEdits).length > 0 && (
+          {(edits.name !== undefined || edits.bio !== undefined) && (
             <>
               <small>
                 Unsaved in this tab. Review separately before reloading.
@@ -270,7 +281,12 @@ export function Inspector({
               <button
                 type="button"
                 className="soft"
-                onClick={() => editProfile({})}
+                onClick={() => {
+                  const rest = { ...edits };
+                  delete rest.name;
+                  delete rest.bio;
+                  editFields(rest);
+                }}
               >
                 Discard profile edits
               </button>
@@ -293,7 +309,10 @@ export function Inspector({
               name="title"
               required
               maxLength={120}
-              defaultValue={selected.title}
+              value={edits[headingKey] ?? selected.title}
+              onChange={(e) =>
+                editFields({ ...edits, [headingKey]: e.target.value })
+              }
             />
           </label>
           <button>Review heading</button>
@@ -305,7 +324,15 @@ export function Inspector({
         >
           <label>
             New page
-            <input name="title" required maxLength={120} />
+            <input
+              value={edits["page"] ?? ""}
+              onChange={(e) =>
+                editFields({ ...edits, ["page"]: e.target.value })
+              }
+              name="title"
+              required
+              maxLength={120}
+            />
           </label>
           <button>Review page</button>
         </form>
@@ -320,7 +347,15 @@ export function Inspector({
         >
           <label>
             New section on {page.title}
-            <input name="title" required maxLength={120} />
+            <input
+              value={edits[sectionKey] ?? ""}
+              onChange={(e) =>
+                editFields({ ...edits, [sectionKey]: e.target.value })
+              }
+              name="title"
+              required
+              maxLength={120}
+            />
           </label>
           <button>Review section</button>
         </form>

@@ -37,3 +37,11 @@ Reproduced both findings on 9db781d. Rejecting a typography proposal remounted t
 At browser widths 1440 and 500, the same 375px portfolio shifted the first artwork by 35.20 CSS pixels due to viewport-specific margins. Spacing now follows the portfolio container. Title and heading margins and artwork offsets matched in all three layouts after correction. The first retest timed out locating the populated textarea by exact label. Querying the textbox by its accessible name resolved that test issue.
 
 Local reruns passed review gates, typecheck, build, 21/21 production tests including releases, connected Chromium journey and foundation suite including two-tab withdrawal, sign-out and replay rejection. Physical devices remain untested.
+
+## PR 11 · Correction 2
+
+Reproduced on 9032548. Both font decisions reset all three page inputs and accepting a resumed name proposal lost an unrelated new biography. The tab now remembers unfinished page fields by target. Only a matching accepted local operation clears matching submitted fields. Resuming by ID carries no ownership of current form text.
+
+Chromium preserved all three page fields after rejecting and accepting type, kept a new biography after accepting the older name at r8 and cleared the unsaved indicator only after submitting the biography separately. The server committed r9 and the browser lost the reply in a simulated interruption. Retrying returned r9. Creating Archive at r10 cleared the new page field and switching between Home and Archive retained distinct section and heading input. Unsaved text remains in component memory only and is lost at reload.
+
+Review gates, typecheck, 21/21 production tests, build, connected and foundation checks passed locally. No changes to authorization, stored document formats or publication behavior.

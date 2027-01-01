@@ -3,7 +3,7 @@ import Rooms, { rooms } from "./rooms";
 import { useState, useRef, useEffect } from "react";
 import { send, type Action } from "./actions";
 import { studies, resolveTitle } from "../../src/studies";
-import { Inspector } from "./inspector";
+import { Inspector, type Edits } from "./inspector";
 import { PortfolioView, Print } from "./portfolio";
 import type { Studio, Review } from "../../src/releases";
 import type { Request, Intent } from "../../src/brief";
@@ -240,9 +240,8 @@ export default function Editor({
     history.replaceState(history.state, "", url);
     window.scrollTo(0, 0);
   }
-  const [profileEdits, editProfile] = useState<{ name?: string; bio?: string }>(
-    {},
-  );
+  const [edits, editFields] = useState<Edits>({});
+  const localSubmission = useRef<{ id: string; fields: Edits } | null>(null);
   const [studio, setStudio] = useState(initial);
   const [plan, setPlan] = useState<Review | null>(null);
   const [busy, setBusy] = useState(false);
@@ -327,13 +326,56 @@ export default function Editor({
         );
         return;
       }
-      if (
-        action.kind === "decision" &&
-        action.result === "accept" &&
-        plan?.intent.type === "profile" &&
-        plan.operation === action.id
-      )
-        editProfile({});
+      // Retries carry the original request. Resumed reviews have only an ID
+      // and never own the inspector text typed in this tab.
+      if (action.kind === "review") {
+        localSubmission.current = null;
+        const req = action.request;
+        if (
+          typeof req !== "string" &&
+          "manual" in req.input &&
+          req.operation === r.plan?.operation
+        ) {
+          const cmd = req.input.manual;
+          const fields: Edits = {};
+          switch (cmd.type) {
+            case "profile":
+              fields.name = cmd.name;
+              fields.bio = cmd.bio;
+              break;
+            case "page":
+              fields.page = cmd.title;
+              break;
+            case "heading":
+              fields[`heading:${cmd.section}`] = cmd.title;
+              break;
+            case "section":
+              fields[`section:${cmd.page}`] = cmd.title;
+              break;
+          }
+          localSubmission.current = { id: req.operation, fields };
+        }
+      }
+      if (action.kind === "decision") {
+        const submittedFields = localSubmission.current;
+        if (
+          action.result === "accept" &&
+          plan?.operation === action.id &&
+          submittedFields?.id === action.id
+        ) {
+          editFields((latest) => {
+            const remaining = { ...latest };
+            for (const key of Object.keys(
+              submittedFields.fields,
+            ) as (keyof Edits)[]) {
+              if (remaining[key] === submittedFields.fields[key])
+                delete remaining[key];
+            }
+            return remaining;
+          });
+        }
+        localSubmission.current = null;
+      }
       setStudio(r.studio);
       setPlan(r.plan);
       if (r.plan) move("Site");
@@ -626,8 +668,8 @@ export default function Editor({
                     (draft && current ? (
                       <Inspector
                         key={base}
-                        profileEdits={profileEdits}
-                        editProfile={editProfile}
+                        edits={edits}
+                        editFields={editFields}
                         draft={draft}
                         denied={withdrawn}
                         selected={current}
