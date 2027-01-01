@@ -1,4 +1,5 @@
 "use client";
+import Rooms, { rooms } from "./rooms";
 import { useState, useRef, useEffect } from "react";
 import { send, type Action } from "./actions";
 import { studies, resolveTitle } from "../../src/studies";
@@ -199,14 +200,27 @@ function ReviewDetails({
   );
 }
 export default function Editor({
+  view,
   initial,
   w,
   preferences,
 }: {
+  view?: string;
   preferences: import("../../src/setup").Preferences | null;
   initial: Studio;
   w: string;
 }) {
+  const [room, changeRoom] = useState(
+    view && rooms.includes(view) ? view : "Site",
+  );
+  function move(next: string) {
+    changeRoom(next);
+    const url = new URL(location.href);
+    url.searchParams.set("view", next);
+    url.hash = "";
+    history.replaceState(history.state, "", url);
+    window.scrollTo(0, 0);
+  }
   const [studio, setStudio] = useState(initial);
   const [plan, setPlan] = useState<Review | null>(null);
   const [busy, setBusy] = useState(false);
@@ -290,6 +304,7 @@ export default function Editor({
       }
       setStudio(r.studio);
       setPlan(r.plan);
+      if (r.plan) move("Site");
       toggle(false);
       showLive(false);
       setNotice(r.message);
@@ -337,6 +352,12 @@ export default function Editor({
       go("Inspect");
       document.getElementById("tools")?.scrollIntoView({ block: "start" });
     }
+  }
+  function inspect(id = "") {
+    move("Site");
+    go("Inspect");
+    activate(id);
+    if (id) focus(id);
   }
   if (locked)
     return (
@@ -388,262 +409,303 @@ export default function Editor({
           Review publication ↗
         </button>
       </header>
-      <div className="split">
-        <aside id="tools">
-          <p role="status" className="notice">
-            {busy ? "Checking saved state…" : notice}
-          </p>
-          {retry && (
-            <button disabled={busy} onClick={() => run(retry)}>
-              Retry same request
-            </button>
-          )}
-          {live && (
-            <p>Read-only test release. Select View draft to keep editing.</p>
-          )}
-          <fieldset disabled={busy || live || !!retry}>
-            {plan ? (
-              <div className="proof">
-                <small>REVIEW / r{plan.base} · 10 min limit</small>
-                <h1 ref={heading} tabIndex={-1}>
-                  {publication ? "Test publication" : "Your proposal"}
-                </h1>
-                {last && <q>{last}</q>}
-                <ReviewDetails
-                  plan={plan}
-                  old={draft}
-                  released={studio.released}
-                />
-                {comparing && (
+      <nav className="studioNav" aria-label="Studio">
+        {rooms.map((r) => (
+          <button
+            key={r}
+            disabled={!!plan || busy || !!retry}
+            aria-current={r === room ? "page" : undefined}
+            onClick={() => {
+              showLive(false);
+              move(r);
+            }}
+          >
+            {r}
+          </button>
+        ))}
+      </nav>
+      {room !== "Site" && !plan && !retry ? (
+        <Rooms
+          key={room}
+          context={
+            current
+              ? draft?.pages.find((p) => p.sections.includes(current))?.title +
+                " / " +
+                current.title
+              : "New portfolio"
+          }
+          room={room}
+          studio={studio}
+          move={move}
+          inspect={inspect}
+          ask={ask}
+          disabled={busy}
+          notice={notice}
+        />
+      ) : (
+        <div className="split">
+          <aside id="tools">
+            <p role="status" className="notice">
+              {busy ? "Checking saved state…" : notice}
+            </p>
+            {retry && (
+              <button disabled={busy} onClick={() => run(retry)}>
+                Retry same request
+              </button>
+            )}
+            {live && (
+              <p>Read-only test release. Select View draft to keep editing.</p>
+            )}
+            <fieldset disabled={busy || live || !!retry}>
+              {plan ? (
+                <div className="proof">
+                  <small>REVIEW / r{plan.base} · 10 min limit</small>
+                  <h1 ref={heading} tabIndex={-1}>
+                    {publication ? "Test publication" : "Your proposal"}
+                  </h1>
+                  {last && <q>{last}</q>}
+                  <ReviewDetails
+                    plan={plan}
+                    old={draft}
+                    released={studio.released}
+                  />
+                  {comparing && (
+                    <button
+                      className="soft"
+                      aria-pressed={before}
+                      onClick={() => toggle(!before)}
+                    >
+                      {before ? "Show proposed" : "Show before"}
+                    </button>
+                  )}
+                  <button
+                    className="affirm"
+                    disabled={before}
+                    onClick={() =>
+                      run({
+                        kind: "decision",
+                        id: plan.operation,
+                        result: publication ? "publish" : "accept",
+                      })
+                    }
+                  >
+                    {publication
+                      ? "Confirm test publication"
+                      : plan.intent.type === "withdraw"
+                        ? "Confirm withdrawal"
+                        : "Accept draft"}
+                  </button>
                   <button
                     className="soft"
-                    aria-pressed={before}
-                    onClick={() => toggle(!before)}
+                    onClick={() =>
+                      run({
+                        kind: "decision",
+                        id: plan.operation,
+                        result: "reject",
+                      })
+                    }
                   >
-                    {before ? "Show proposed" : "Show before"}
+                    Reject
                   </button>
-                )}
-                <button
-                  className="affirm"
-                  disabled={before}
-                  onClick={() =>
-                    run({
-                      kind: "decision",
-                      id: plan.operation,
-                      result: publication ? "publish" : "accept",
-                    })
-                  }
-                >
-                  {publication
-                    ? "Confirm test publication"
-                    : plan.intent.type === "withdraw"
-                      ? "Confirm withdrawal"
-                      : "Accept draft"}
-                </button>
-                <button
-                  className="soft"
-                  onClick={() =>
-                    run({
-                      kind: "decision",
-                      id: plan.operation,
-                      result: "reject",
-                    })
-                  }
-                >
-                  Reject
-                </button>
-              </div>
-            ) : (
-              <>
-                <nav aria-label="Workspace tools">
-                  {(["Talk", "Inspect", "History"] as const).map((t) => (
-                    <button
-                      key={t}
-                      aria-pressed={tab === t}
-                      onClick={() => go(t)}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </nav>
-                {tab === "Talk" && preferences?.brief && (
-                  <details>
-                    <summary>Creative brief</summary>
-                    {preferences.brief}
-                  </details>
-                )}
-                {tab === "Talk" && (
-                  <>
-                    <small>LOCAL SCRIPT · NO AI</small>
-                    <h1>
-                      {draft
-                        ? "What would you change?"
-                        : "Start with your name."}
-                    </h1>
-                    {current && (
-                      <p>
-                        Working on <b>{current.title}</b>
-                      </p>
-                    )}
-                    <form
-                      className="brief"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        ask(brief);
-                      }}
-                    >
-                      <label>
-                        Describe a change
-                        <textarea
-                          name="brief"
-                          rows={3}
-                          maxLength={250}
-                          required
-                          value={brief}
-                          placeholder={suggestions[0]}
-                          onChange={(e) => setBrief(e.target.value)}
-                        />
-                      </label>
-                      <button>Preview instruction ↗</button>
-                    </form>
-                    <div className="suggest">
-                      {suggestions.map((q) => (
-                        <button key={q} onClick={() => ask(q)}>
-                          {q}
-                        </button>
-                      ))}
-                    </div>
-                    {draft && !draft.art.length && (
-                      <button className="affirm" onClick={() => go("Inspect")}>
-                        Choose sample artwork
+                </div>
+              ) : (
+                <>
+                  <nav aria-label="Workspace tools">
+                    {(["Talk", "Inspect", "History"] as const).map((t) => (
+                      <button
+                        key={t}
+                        aria-pressed={tab === t}
+                        onClick={() => go(t)}
+                      >
+                        {t}
                       </button>
-                    )}
-                  </>
-                )}
-                {tab === "Inspect" &&
-                  (draft && current ? (
-                    <Inspector
-                      key={base}
-                      draft={draft}
-                      denied={withdrawn}
-                      selected={current}
-                      select={select}
-                      propose={manual}
-                      active={active}
-                    />
-                  ) : (
-                    <form
-                      action={(f) =>
-                        manual({ type: "start", name: String(f.get("artist")) })
-                      }
-                    >
-                      <label>
-                        Artist name
-                        <input name="artist" required maxLength={120} />
-                      </label>
-                      <button>Preview portfolio</button>
-                    </form>
-                  ))}
-                {tab === "History" && (
-                  <>
-                    <h1>Versions</h1>
-                    <p>
-                      Restoration creates another draft. Publication is
-                      separate.
-                    </p>
-                    {base > 1 ? (
+                    ))}
+                  </nav>
+                  {tab === "Talk" && preferences?.brief && (
+                    <details>
+                      <summary>Creative brief</summary>
+                      {preferences.brief}
+                    </details>
+                  )}
+                  {tab === "Talk" && (
+                    <>
+                      <small>LOCAL SCRIPT · NO AI</small>
+                      <h1>
+                        {draft
+                          ? "What would you change?"
+                          : "Start with your name."}
+                      </h1>
+                      {current && (
+                        <p>
+                          Working on <b>{current.title}</b>
+                        </p>
+                      )}
+                      <form
+                        className="brief"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          ask(brief);
+                        }}
+                      >
+                        <label>
+                          Describe a change
+                          <textarea
+                            name="brief"
+                            rows={3}
+                            maxLength={250}
+                            required
+                            value={brief}
+                            placeholder={suggestions[0]}
+                            onChange={(e) => setBrief(e.target.value)}
+                          />
+                        </label>
+                        <button>Preview instruction ↗</button>
+                      </form>
+                      <div className="suggest">
+                        {suggestions.map((q) => (
+                          <button key={q} onClick={() => ask(q)}>
+                            {q}
+                          </button>
+                        ))}
+                      </div>
+                      {draft && !draft.art.length && (
+                        <button
+                          className="affirm"
+                          onClick={() => go("Inspect")}
+                        >
+                          Choose sample artwork
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {tab === "Inspect" &&
+                    (draft && current ? (
+                      <Inspector
+                        key={base}
+                        draft={draft}
+                        denied={withdrawn}
+                        selected={current}
+                        select={select}
+                        propose={manual}
+                        active={active}
+                      />
+                    ) : (
                       <form
                         action={(f) =>
                           manual({
-                            type: "restore",
-                            target: Number(f.get("revision")),
+                            type: "start",
+                            name: String(f.get("artist")),
                           })
                         }
                       >
                         <label>
-                          Earlier revision
-                          <input
-                            key={base}
-                            type="number"
-                            name="revision"
-                            min={1}
-                            max={base - 1}
-                            defaultValue={base - 1}
-                            required
-                          />
+                          Artist name
+                          <input name="artist" required maxLength={120} />
                         </label>
-                        <button>Preview restoration</button>
+                        <button>Preview portfolio</button>
                       </form>
-                    ) : (
-                      <p>No earlier draft.</p>
-                    )}
-                  </>
-                )}
-                {studio.pending.map((id, n) => (
-                  <button
-                    className="resume"
-                    key={id}
-                    onClick={() => run({ kind: "review", request: id })}
-                  >
-                    Resume review {n + 1} · {id.slice(0, 6)}
-                  </button>
-                ))}
-              </>
-            )}
-          </fieldset>
-        </aside>
-        <div className="stage" aria-label="Website preview" role="region">
-          <div className="stagebar">
-            <b>
-              {plan
-                ? before
-                  ? "Before"
-                  : "Proposed"
-                : live
-                  ? "Test release"
-                  : "Draft"}
-            </b>
-            {!plan && studio.released && (
-              <button disabled={busy} onClick={() => showLive(!live)}>
-                {live ? "View draft" : "View test release"}
-              </button>
-            )}
-            <button aria-pressed={phone} onClick={() => resize(!phone)}>
-              {phone ? "Wide preview" : "Phone preview"}
-            </button>
-          </div>
-          <div className={phone ? "narrow sheet" : "sheet"}>
-            {model ? (
-              <PortfolioView
-                model={model}
-                denied={blocked}
-                choose={plan || live || busy ? undefined : focus}
-              />
-            ) : (
-              <div className="welcome">
-                <small>YOUR FIRST EXHIBITION / SAMPLE PRINTS</small>
-                <div>
-                  {studies.map((x) => (
-                    <Print key={x.asset} {...x} />
+                    ))}
+                  {tab === "History" && (
+                    <>
+                      <h1>Versions</h1>
+                      <p>
+                        Restoration creates another draft. Publication is
+                        separate.
+                      </p>
+                      {base > 1 ? (
+                        <form
+                          action={(f) =>
+                            manual({
+                              type: "restore",
+                              target: Number(f.get("revision")),
+                            })
+                          }
+                        >
+                          <label>
+                            Earlier revision
+                            <input
+                              key={base}
+                              type="number"
+                              name="revision"
+                              min={1}
+                              max={base - 1}
+                              defaultValue={base - 1}
+                              required
+                            />
+                          </label>
+                          <button>Preview restoration</button>
+                        </form>
+                      ) : (
+                        <p>No earlier draft.</p>
+                      )}
+                    </>
+                  )}
+                  {studio.pending.map((id, n) => (
+                    <button
+                      className="resume"
+                      key={id}
+                      onClick={() => run({ kind: "review", request: id })}
+                    >
+                      Resume review {n + 1} · {id.slice(0, 6)}
+                    </button>
                   ))}
+                </>
+              )}
+            </fieldset>
+          </aside>
+          <div className="stage" aria-label="Website preview" role="region">
+            <div className="stagebar">
+              <b>
+                {plan
+                  ? before
+                    ? "Before"
+                    : "Proposed"
+                  : live
+                    ? "Test release"
+                    : "Draft"}
+              </b>
+              {!plan && studio.released && (
+                <button disabled={busy} onClick={() => showLive(!live)}>
+                  {live ? "View draft" : "View test release"}
+                </button>
+              )}
+              <button aria-pressed={phone} onClick={() => resize(!phone)}>
+                {phone ? "Wide preview" : "Phone preview"}
+              </button>
+            </div>
+            <div className={phone ? "narrow sheet" : "sheet"}>
+              {model ? (
+                <PortfolioView
+                  model={model}
+                  denied={blocked}
+                  choose={plan || live || busy ? undefined : focus}
+                />
+              ) : (
+                <div className="welcome">
+                  <small>YOUR FIRST EXHIBITION / SAMPLE PRINTS</small>
+                  <div>
+                    {studies.map((x) => (
+                      <Print key={x.asset} {...x} />
+                    ))}
+                  </div>
+                  <h2>
+                    From the studio
+                    <br />
+                    to the wall.
+                  </h2>
+                  <p>
+                    Start with the sample identity or use Inspect for your own
+                    fictional name.
+                  </p>
                 </div>
-                <h2>
-                  From the studio
-                  <br />
-                  to the wall.
-                </h2>
-                <p>
-                  Start with the sample identity or use Inspect for your own
-                  fictional name.
-                </p>
-              </div>
+              )}
+            </div>
+            {!plan && draft && !live && !draft.art.length && (
+              <p>Empty library · Open Inspect to add your first print.</p>
             )}
           </div>
-          {!plan && draft && !live && !draft.art.length && (
-            <p>Empty library · Open Inspect to add your first print.</p>
-          )}
         </div>
-      </div>
+      )}
     </main>
   );
 }

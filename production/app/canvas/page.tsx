@@ -9,15 +9,16 @@ import "./canvas.css";
 export default async function Canvas({
   searchParams,
 }: {
-  searchParams: Promise<{ w?: string }>;
+  searchParams: Promise<{ w?: string; view?: string }>;
 }) {
   const token = (await cookies()).get("studio")?.value;
-  const { w } = await searchParams;
+  const { w, view } = await searchParams;
   if (!token || !w) redirect("/access");
   try {
     const state = await workspace({ db: database(), token, w });
     return (
       <Editor
+        view={view}
         preferences={(await setup({ db: database(), token, w })).current}
         w={w}
         initial={state}
