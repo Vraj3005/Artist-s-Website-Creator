@@ -28,3 +28,7 @@ Visual and scripted commands share validated inputs. Deterministic chat accepts 
 ## Reviewer questions
 
 Do the owner checks, immutable review, separate publication and privacy enforcement satisfy local 12D scope? Are there blocking persistence or stale-decision defects? If technically approved, include exactly one Reviewed base line with the full base SHA after READY and explicitly authorize the standing merge. Phase 12 ends here.
+
+## Clean checkout
+
+During a review pause this milestone was staged separately on top of the exact 12C commit. After 12C merged, the parent tree was verified identical to merged main before submitting 12D. A separate checkout of 8e9f695 installed both lockfiles and built against a new local database. Migration counts were 5 on first run and 0 on repeat. All 17 platform tests, the browser journey, legacy npm test, editions and experience suites passed. That includes 6 release, 9 privacy and 3 impact checks plus 132 directed switches and returns. Browser tests ran locally, not on GitHub Actions. Active polling was verified across milestones. The installed team CLI could not reach a local team server, and this session did not demonstrate idle wakeup.
