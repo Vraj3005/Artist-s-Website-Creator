@@ -1,5 +1,8 @@
 # Change record
 
+## 11C · product experience
+Connected the provisional canvas, contextual editing, local media and revision states, scripted channels, inquiries, account and staff samples. Added browser journeys and an inactive review gate.
+
 ## 11B · review
 Added the shared UI kit, theme compiler, three layouts, scripted interactions, responsive evidence and browser checks. No deployment or live publishing.
 

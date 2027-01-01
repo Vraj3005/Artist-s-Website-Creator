@@ -1,0 +1,875 @@
+{
+  "checks": [
+    [
+      1440,
+      "Home",
+      0
+    ],
+    [
+      1440,
+      "Work",
+      0
+    ],
+    [
+      1440,
+      "Site",
+      0
+    ],
+    [
+      1440,
+      "Inbox",
+      0
+    ],
+    [
+      1440,
+      "Assistant",
+      0
+    ],
+    [
+      1440,
+      "WhatsApp",
+      0
+    ],
+    [
+      1440,
+      "Templates",
+      0
+    ],
+    [
+      1440,
+      "Analytics",
+      0
+    ],
+    [
+      1440,
+      "Plan",
+      0
+    ],
+    [
+      1440,
+      "Account",
+      0
+    ],
+    [
+      1440,
+      "Domains",
+      0
+    ],
+    [
+      1440,
+      "Collections",
+      0
+    ],
+    [
+      1440,
+      "Visitor",
+      0
+    ],
+    [
+      1440,
+      "Support",
+      0
+    ],
+    [
+      1440,
+      "Connections",
+      0
+    ],
+    [
+      1440,
+      "Settings",
+      0
+    ],
+    [
+      1440,
+      "Staff",
+      0
+    ],
+    [
+      1440,
+      "Setup",
+      0
+    ],
+    [
+      1440,
+      "Review",
+      0
+    ],
+    [
+      1440,
+      "History",
+      0
+    ],
+    [
+      1440,
+      "Start",
+      0
+    ],
+    [
+      390,
+      "Home",
+      0
+    ],
+    [
+      390,
+      "Work",
+      0
+    ],
+    [
+      390,
+      "Site",
+      0
+    ],
+    [
+      390,
+      "Inbox",
+      0
+    ],
+    [
+      390,
+      "Assistant",
+      0
+    ],
+    [
+      390,
+      "WhatsApp",
+      0
+    ],
+    [
+      390,
+      "Templates",
+      0
+    ],
+    [
+      390,
+      "Analytics",
+      0
+    ],
+    [
+      390,
+      "Plan",
+      0
+    ],
+    [
+      390,
+      "Account",
+      0
+    ],
+    [
+      390,
+      "Domains",
+      0
+    ],
+    [
+      390,
+      "Collections",
+      0
+    ],
+    [
+      390,
+      "Visitor",
+      0
+    ],
+    [
+      390,
+      "Support",
+      0
+    ],
+    [
+      390,
+      "Connections",
+      0
+    ],
+    [
+      390,
+      "Settings",
+      0
+    ],
+    [
+      390,
+      "Staff",
+      0
+    ],
+    [
+      390,
+      "Setup",
+      0
+    ],
+    [
+      390,
+      "Review",
+      0
+    ],
+    [
+      390,
+      "History",
+      0
+    ],
+    [
+      390,
+      "Start",
+      0
+    ],
+    [
+      320,
+      "Home",
+      0
+    ],
+    [
+      320,
+      "Work",
+      0
+    ],
+    [
+      320,
+      "Site",
+      0
+    ],
+    [
+      320,
+      "Inbox",
+      0
+    ],
+    [
+      320,
+      "Assistant",
+      0
+    ],
+    [
+      320,
+      "WhatsApp",
+      0
+    ],
+    [
+      320,
+      "Templates",
+      0
+    ],
+    [
+      320,
+      "Analytics",
+      0
+    ],
+    [
+      320,
+      "Plan",
+      0
+    ],
+    [
+      320,
+      "Account",
+      0
+    ],
+    [
+      320,
+      "Domains",
+      0
+    ],
+    [
+      320,
+      "Collections",
+      0
+    ],
+    [
+      320,
+      "Visitor",
+      0
+    ],
+    [
+      320,
+      "Support",
+      0
+    ],
+    [
+      320,
+      "Connections",
+      0
+    ],
+    [
+      320,
+      "Settings",
+      0
+    ],
+    [
+      320,
+      "Staff",
+      0
+    ],
+    [
+      320,
+      "Setup",
+      0
+    ],
+    [
+      320,
+      "Review",
+      0
+    ],
+    [
+      320,
+      "History",
+      0
+    ],
+    [
+      320,
+      "Start",
+      0
+    ],
+    [
+      768,
+      "Home",
+      0
+    ],
+    [
+      768,
+      "Work",
+      0
+    ],
+    [
+      768,
+      "Site",
+      0
+    ],
+    [
+      768,
+      "Inbox",
+      0
+    ],
+    [
+      768,
+      "Assistant",
+      0
+    ],
+    [
+      768,
+      "WhatsApp",
+      0
+    ],
+    [
+      768,
+      "Templates",
+      0
+    ],
+    [
+      768,
+      "Analytics",
+      0
+    ],
+    [
+      768,
+      "Plan",
+      0
+    ],
+    [
+      768,
+      "Account",
+      0
+    ],
+    [
+      768,
+      "Domains",
+      0
+    ],
+    [
+      768,
+      "Collections",
+      0
+    ],
+    [
+      768,
+      "Visitor",
+      0
+    ],
+    [
+      768,
+      "Support",
+      0
+    ],
+    [
+      768,
+      "Connections",
+      0
+    ],
+    [
+      768,
+      "Settings",
+      0
+    ],
+    [
+      768,
+      "Staff",
+      0
+    ],
+    [
+      768,
+      "Setup",
+      0
+    ],
+    [
+      768,
+      "Review",
+      0
+    ],
+    [
+      768,
+      "History",
+      0
+    ],
+    [
+      768,
+      "Start",
+      0
+    ],
+    [
+      1024,
+      "Home",
+      0
+    ],
+    [
+      1024,
+      "Work",
+      0
+    ],
+    [
+      1024,
+      "Site",
+      0
+    ],
+    [
+      1024,
+      "Inbox",
+      0
+    ],
+    [
+      1024,
+      "Assistant",
+      0
+    ],
+    [
+      1024,
+      "WhatsApp",
+      0
+    ],
+    [
+      1024,
+      "Templates",
+      0
+    ],
+    [
+      1024,
+      "Analytics",
+      0
+    ],
+    [
+      1024,
+      "Plan",
+      0
+    ],
+    [
+      1024,
+      "Account",
+      0
+    ],
+    [
+      1024,
+      "Domains",
+      0
+    ],
+    [
+      1024,
+      "Collections",
+      0
+    ],
+    [
+      1024,
+      "Visitor",
+      0
+    ],
+    [
+      1024,
+      "Support",
+      0
+    ],
+    [
+      1024,
+      "Connections",
+      0
+    ],
+    [
+      1024,
+      "Settings",
+      0
+    ],
+    [
+      1024,
+      "Staff",
+      0
+    ],
+    [
+      1024,
+      "Setup",
+      0
+    ],
+    [
+      1024,
+      "Review",
+      0
+    ],
+    [
+      1024,
+      "History",
+      0
+    ],
+    [
+      1024,
+      "Start",
+      0
+    ],
+    [
+      1920,
+      "Home",
+      0
+    ],
+    [
+      1920,
+      "Work",
+      0
+    ],
+    [
+      1920,
+      "Site",
+      0
+    ],
+    [
+      1920,
+      "Inbox",
+      0
+    ],
+    [
+      1920,
+      "Assistant",
+      0
+    ],
+    [
+      1920,
+      "WhatsApp",
+      0
+    ],
+    [
+      1920,
+      "Templates",
+      0
+    ],
+    [
+      1920,
+      "Analytics",
+      0
+    ],
+    [
+      1920,
+      "Plan",
+      0
+    ],
+    [
+      1920,
+      "Account",
+      0
+    ],
+    [
+      1920,
+      "Domains",
+      0
+    ],
+    [
+      1920,
+      "Collections",
+      0
+    ],
+    [
+      1920,
+      "Visitor",
+      0
+    ],
+    [
+      1920,
+      "Support",
+      0
+    ],
+    [
+      1920,
+      "Connections",
+      0
+    ],
+    [
+      1920,
+      "Settings",
+      0
+    ],
+    [
+      1920,
+      "Staff",
+      0
+    ],
+    [
+      1920,
+      "Setup",
+      0
+    ],
+    [
+      1920,
+      "Review",
+      0
+    ],
+    [
+      1920,
+      "History",
+      0
+    ],
+    [
+      1920,
+      "Start",
+      0
+    ]
+  ],
+  "errors": [],
+  "flows": [
+    "Mobile consent, onboard, multi-turn draft, release",
+    "Image intake, duplicate, reload, collection",
+    "Page, section, duplication, lock and history",
+    "Template switch and restore",
+    "DNS recovery",
+    "WhatsApp correction, expiry, activation failure, receipt, replay and revoke",
+    "Visitor to Inbox with failed reply and retry",
+    "Withdrawal survives release restore",
+    "Scoped read and revoke",
+    "Viewer denial and unsaved recovery",
+    "Support handoff",
+    "Low data and payment recovery",
+    "Interrupted assistant and retry",
+    "Independent tab stale draft and reload",
+    "Independent browser context"
+  ],
+  "scans": [
+    {
+      "mode": "dark",
+      "n": "Home",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Home",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Work",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Work",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Site",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Site",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Inbox",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Inbox",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Assistant",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Assistant",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "WhatsApp",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "WhatsApp",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Templates",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Templates",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Analytics",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Analytics",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Plan",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Plan",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Account",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Account",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Domains",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Domains",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Collections",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Collections",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Visitor",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Visitor",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Support",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Support",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Connections",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Connections",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Settings",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Settings",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Staff",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Staff",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Setup",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Setup",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Review",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Review",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "History",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "History",
+      "violations": []
+    },
+    {
+      "mode": "dark",
+      "n": "Start",
+      "violations": []
+    },
+    {
+      "mode": "light",
+      "n": "Start",
+      "violations": []
+    }
+  ],
+  "perf": [
+    [
+      168.8999999994412,
+      1493206
+    ],
+    [
+      98.5,
+      1493206
+    ]
+  ],
+  "version": "158.0.8127.0"
+}

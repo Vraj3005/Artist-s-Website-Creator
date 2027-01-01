@@ -1,6 +1,8 @@
 # Sedani · Artist website studies
 
-Phase 11B is a design review build. Compare three ways to work with the same synthetic portfolio. All sign-in, publishing, assistant, analytics, account roles and messaging are scripted. No real authentication, inference, remote services or customer data. Use only fictional fixtures. The draft resets on refresh, while theme and preference text remain in the browser.
+**Current review · Phase 11C** — [Connected workspace guide](docs/11C.md). Use the setup below and open http://127.0.0.1:8031/apps/product/ for the new application. The root retains the 11B comparison. Use only synthetic files. The 11C session retains local data after refresh. Clear site data to remove browser copies.
+
+The root Phase 11B build is preserved. Compare three ways to work with the same synthetic portfolio. All sign-in, publishing, assistant, analytics, account roles and messaging are scripted. No real authentication, inference, remote services or customer data. Use only fictional fixtures. The 11B draft resets on refresh, while theme and preference text remain in the browser.
 
 ## Review locally
 Use Node 24 and npm on Linux x86-64 with Chromium system libraries (NSS, X11 and font support). Run from this folder.
@@ -20,5 +22,5 @@ Tests start a separate loopback server. Set CAPTURE=1 to refresh screenshots and
 - [Review report and component guide](docs/Phase11B.md)
 - [Project status](PROJECT_STATUS.md)
 - [Earlier prototype](prototypes/phase-11a2/README.md) is standalone. Its separate build and tests run from its own directory.
-- apps/studio contains the interaction specimens. packages contains locally shared UI, generated icon subset and theme tokens. build.mjs compiles tokens, selects icons and makes derivatives of the prior synthetic art. The two phases share static assets only.
+- apps/studio contains the interaction specimens. packages contains locally shared UI, generated icon subset and theme tokens. build.mjs compiles tokens, selects icons and makes derivatives of the prior synthetic art. 11C imports the 11B primitives and tokens. The marketing archive remains standalone.
 - Fictional visual assets are provided for design review only. No commercial asset rights are granted here. Lucide license in packages/icons. Inter, Newsreader, Plex Mono, Anton and Three.js licenses alongside the archived site.

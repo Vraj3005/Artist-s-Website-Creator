@@ -1,0 +1,46 @@
+// Offline gate. Only trusted connector code may supply authenticated GitHub metadata.
+// It cannot run instructions, amend code, push, merge or deploy.
+export function inspect(db, policy, event, pr) {
+  const repo = "Vraj3005/Artist-s-Website-Creator";
+  if (
+    !policy.reviewer ||
+    !policy.app ||
+    !policy.pr ||
+    !event.verified ||
+    pr.state !== "open" ||
+    pr.repo !== repo ||
+    event.repo !== repo ||
+    pr.number !== policy.pr ||
+    event.number !== policy.pr ||
+    pr.headRepo !== repo ||
+    pr.branch !== "phase-11c-product-experience" ||
+    pr.base !== "main" ||
+    event.authorId !== policy.reviewer ||
+    event.appId !== policy.app ||
+    !event.id ||
+    event.edited ||
+    event.action !== "created"
+  )
+    return "ignore";
+  const m =
+    /^\[SEDANI-REVIEW\] ([a-f0-9]{40})\r?\n(FIX|READY|DECISION)(?:\r?\n|$)/.exec(
+      event.body,
+    );
+  if (!m || m[1] !== pr.sha) return "ignore";
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS reviews(pr INTEGER,sha TEXT,comment TEXT UNIQUE,status TEXT,PRIMARY KEY(pr,sha)); BEGIN IMMEDIATE",
+  );
+  try {
+    const prior = db.prepare("SELECT * FROM reviews WHERE pr=?").all(pr.number);
+    if (prior.some((x) => x.status !== "FIX") || prior.length >= 2)
+      return "hold";
+    const ok = db
+      .prepare("INSERT OR IGNORE INTO reviews VALUES (?,?,?,?)")
+      .run(pr.number, m[1], String(event.id), m[2]);
+    return ok.changes
+      ? { FIX: "triage", DECISION: "owner", READY: "approval" }[m[2]]
+      : "ignore";
+  } finally {
+    db.exec("COMMIT");
+  }
+}
