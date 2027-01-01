@@ -1,0 +1,142 @@
+[
+  {
+    "slow": false,
+    "route": "landing",
+    "ms": 805,
+    "bytes": 512982,
+    "shift": 0.05454821664709581,
+    "heap": 2862484
+  },
+  {
+    "slow": false,
+    "route": "Assistant",
+    "ms": 263,
+    "bytes": 1548243,
+    "shift": 0.0005321231564447546,
+    "heap": 4964760
+  },
+  {
+    "slow": false,
+    "route": "Edition0",
+    "ms": 598,
+    "bytes": 688504,
+    "shift": 0.0003555987191869697,
+    "heap": 6410760,
+    "detailMs": 32
+  },
+  {
+    "slow": false,
+    "route": "Edition1",
+    "ms": 99,
+    "bytes": 478688,
+    "shift": 0.00026956677099657377,
+    "heap": 8694936,
+    "detailMs": 134
+  },
+  {
+    "slow": false,
+    "route": "Edition2",
+    "ms": 96,
+    "bytes": 411290,
+    "shift": 0.006584784886518549,
+    "heap": 10957836,
+    "detailMs": 32
+  },
+  {
+    "slow": false,
+    "route": "Edition9",
+    "ms": 131,
+    "bytes": 465252,
+    "shift": 0,
+    "heap": 11855444,
+    "detailMs": 32
+  },
+  {
+    "slow": false,
+    "route": "Edition10",
+    "ms": 98,
+    "bytes": 464774,
+    "shift": 0.15058054725794914,
+    "heap": 14142320,
+    "detailMs": 32
+  },
+  {
+    "slow": false,
+    "route": "Edition11",
+    "ms": 99,
+    "bytes": 467046,
+    "shift": 0.0003555987191869697,
+    "heap": 16408416,
+    "detailMs": 32
+  },
+  {
+    "slow": true,
+    "route": "landing",
+    "ms": 2941,
+    "bytes": 476546,
+    "shift": 0.008094895972276696,
+    "heap": 2787020
+  },
+  {
+    "slow": true,
+    "route": "Assistant",
+    "ms": 7223,
+    "bytes": 1548243,
+    "shift": 0.0005647250150677957,
+    "heap": 4967240
+  },
+  {
+    "slow": true,
+    "route": "Edition0",
+    "ms": 3411,
+    "bytes": 688504,
+    "shift": 0.0005185836027250753,
+    "heap": 6419376,
+    "detailMs": 58
+  },
+  {
+    "slow": true,
+    "route": "Edition1",
+    "ms": 2628,
+    "bytes": 478688,
+    "shift": 0.002462896632905589,
+    "heap": 8206704,
+    "detailMs": 27
+  },
+  {
+    "slow": true,
+    "route": "Edition2",
+    "ms": 2316,
+    "bytes": 411290,
+    "shift": 0.006621703640719246,
+    "heap": 10218256,
+    "detailMs": 28
+  },
+  {
+    "slow": true,
+    "route": "Edition9",
+    "ms": 2515,
+    "bytes": 465252,
+    "shift": 0.00026956677099657377,
+    "heap": 11764760,
+    "detailMs": 24
+  },
+  {
+    "slow": true,
+    "route": "Edition10",
+    "ms": 2515,
+    "bytes": 464774,
+    "shift": 0.14389045810598455,
+    "heap": 14058508,
+    "detailMs": 29
+  },
+  {
+    "slow": true,
+    "route": "Edition11",
+    "ms": 2584,
+    "bytes": 467046,
+    "shift": 0.0006577249413846189,
+    "heap": 15588968,
+    "detailMs": 35
+  }
+]

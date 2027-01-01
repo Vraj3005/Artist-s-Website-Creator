@@ -21,7 +21,8 @@ import {
 } from "../../packages/ui/index.js";
 const base = "../../prototypes/phase-11a2/site/",
   seed = await fetch(base + "works.json").then((r) => r.json()),
-  key = "sedani11c",
+  study = new URLSearchParams(location.search).get("study") === "1",
+  key = study ? "sedani11e" : "sedani11c",
   $ = (s) => document.querySelector(s),
   root = $("#shell"),
   dlg = $("dialog"),
@@ -126,11 +127,11 @@ function initial() {
     rev: 1,
     serial: 0,
     d: draft,
-    live: copy(draft),
-    published: 1,
+    live: study ? null : copy(draft),
+    published: study ? 0 : 1,
     history: [],
     redo: [],
-    releases: [copy(draft)],
+    releases: study ? [] : [copy(draft)],
     events: ["Opened sample portfolio"],
     chat: [],
     pair: false,
@@ -149,7 +150,7 @@ function initial() {
     ],
     owner: true,
     plan: "Studio",
-    auth: true,
+    auth: !study,
     domain: "",
     notices: true,
     tickets: [],
@@ -160,7 +161,7 @@ function initial() {
 }
 const storage = new Map(),
   database = await new Promise((resolve) => {
-    let q = indexedDB.open("sedani-media11c", 1);
+    let q = indexedDB.open(study ? "sedani-media11e" : "sedani-media11c", 1);
     q.onupgradeneeded = () => q.result.createObjectStore("files");
     q.onsuccess = () => resolve(q.result);
     q.onerror = () => resolve(null);
@@ -263,6 +264,9 @@ function toast(t) {
   clearTimeout(timer);
   timer = setTimeout(() => (e.textContent = ""), 3400);
 }
+dlg.addEventListener("close", () => {
+  if (!dlg.open) dlg.replaceChildren();
+});
 function dialog(t, wide = false) {
   dlg.className = wide ? "wide" : "";
   dlg.innerHTML =
@@ -562,6 +566,10 @@ function nav() {
   staff = "";
   route = location.hash.slice(1) || "Home";
   if (route === "Visitor") p = 0;
+  if (route === "WhatsApp") {
+    attachments = [];
+    chosen = 2;
+  }
   query = "";
   group = -1;
   thread = -1;
@@ -604,7 +612,36 @@ function render() {
   }
   if (!page()) p = 0;
   if (!item()) l = 0;
-  if (s.deleted || !s.auth || route === "Start") {
+  if (study && route === "Discover") {
+    root.innerHTML =
+      '<main class="study"><small>SEDANI　 /　 FICTIONAL ARTISTS</small><h1>Find your starting point.</h1>' +
+      row(
+        jump("Start", "Create a portfolio"),
+        s.auth ? jump("Templates", "Use my work") : "",
+      ) +
+      '<div id="catalog" class="works">' +
+      names
+        .map(
+          (name, i) =>
+            '<div><a href="#Edition' +
+            i +
+            '"><img src="covers/' +
+            i +
+            '.webp" loading="lazy" alt=""><h2>' +
+            name +
+            "</h2></a>" +
+            h(studies[i][3]) +
+            "</div>",
+        )
+        .join("") +
+      "</div></main>";
+    return;
+  }
+  if (
+    s.deleted ||
+    (!s.auth && !(study && /^Edition([0-9]|1[01])$/.test(route))) ||
+    route === "Start"
+  ) {
     root.innerHTML = auth();
     return;
   }
@@ -615,7 +652,9 @@ function render() {
       editions.view(sample(initial().d, k), { sample: true }) +
       '<p style="text-align:center">Synthetic study · ' +
       names[k] +
-      ' · <a href="#Templates">Explore all templates</a></p></main>';
+      (study
+        ? ' · <a href="#Discover">All studies</a> · <a href="#Start">Start a portfolio</a></p></main>'
+        : ' · <a href="#Templates">Explore all templates</a></p></main>');
     return;
   }
   if (route === "Reader") {
@@ -702,6 +741,8 @@ function render() {
     '</main><div class="mobile">' +
     nav +
     "</div>";
+  const log = $(".chat .transcript");
+  if (log) log.scrollTop = log.scrollHeight;
   if (route === "Templates") catalog();
   if (route === "Work") paintWork();
   if (route === "Inbox" && thread < 0) messages();
@@ -723,15 +764,26 @@ function auth() {
         )) +
     '<p><a href="' +
     base +
-    'a.html">Explore Print Lab ↗</a></p></div>' +
-    image(seed[10]) +
+    "a.html" +
+    (study ? "?study=1" : "") +
+    '">Explore Print Lab ↗</a></p>' +
+    (study
+      ? row(
+          jump("Discover", "All templates"),
+          s.auth ? b("resetStudy", "Reset this study") : "",
+        )
+      : "") +
+    "</div>" +
+    (study
+      ? '<img alt="Illustrated landscape" src="plates/0-0.webp">'
+      : image(seed[10])) +
     "</main>"
   );
 }
 function setup() {
   return (
     title("Start with your work.") +
-    "<p>1 / 2　Your identity · Use fictional details</p>" +
+    "<p>Use fictional details. Start with 20 artworks, two collections and four pages. Blank starts a new page list.</p>" +
     form(
       "setup",
       grid(
@@ -779,7 +831,16 @@ function home() {
     card(
       "Next up",
       row(
-        jump("Review", diff(s.live, d).length + " pending fields"),
+        jump("Templates"),
+        jump("Work", "Organize artwork"),
+        jump("WhatsApp"),
+        jump("Analytics"),
+        jump(
+          "Review",
+          s.live
+            ? diff(s.live, d).length + " pending fields"
+            : "Review first publication",
+        ),
         jump(
           "Inbox",
           s.inbox.filter((x) => x.status === "Unread").length + " unread",
@@ -813,7 +874,34 @@ function diff(a, z, path = "") {
     path + " · " + JSON.stringify(a ?? "—") + " → " + JSON.stringify(z ?? "—"),
   ];
 }
+function exposure(m) {
+  const works = placedIds(m, (i) => visible(m.art[i]));
+  return (
+    '<div class="exposure"><strong>' +
+    h(m.name) +
+    " · " +
+    h(names[m.theme]) +
+    "</strong><p>" +
+    m.pages.map((pg) => h(pg.title)).join(" · ") +
+    "</p><details><summary>" +
+    works.length +
+    " visible works · check titles and credits</summary>" +
+    works
+      .map(
+        (n) =>
+          "<p>" +
+          h(m.art[n].title) +
+          " — " +
+          h(m.art[n].credits || "No credit") +
+          "</p>",
+      )
+      .join("") +
+    "</details><p>Only public placements can appear. Original files, setup notes, chat and inbox stay outside the visitor view. This is local simulation.</p></div>"
+  );
+}
 function changes(a, z) {
+  if (!a && z?.pages) return "<p>First release · all pages</p>" + exposure(z);
+
   return (
     '<div class="changes">' +
     (diff(a, z)
@@ -866,13 +954,29 @@ function chat(phone = false) {
     " / " +
     h(item()?.type || "Page") +
     '　 ·　SCRIPTED</small><div class="transcript">' +
-    activity(s.chat.slice(-5)) +
-    row(...attachments.map((n) => image(d.art[n], "thumb", true))) +
+    (s.chat.length
+      ? s.chat
+          .slice(-5)
+          .map(
+            (line) =>
+              '<p class="' +
+              (line.startsWith("You ·") ? "mine" : "answer") +
+              '">' +
+              h(line) +
+              "</p>",
+          )
+          .join("")
+      : "<p>Choose a work or start with the sample collection. You’ll see a proposal before your site changes.</p>") +
+    row(
+      ...attachments
+        .filter((n) => !phone || visible(d.art[n]))
+        .map((n) => image(d.art[n], "thumb", !phone)),
+    ) +
     b("chooseArt", "Choose artwork", "images") +
     "</div>" +
     (loading
       ? '<progress aria-label="Preparing"></progress>' + b("cancel", "Cancel")
-      : notice
+      : /Interrupted|Cancelled|Session changed/.test(notice)
         ? b("retry", "Retry last command")
         : "") +
     (s.directions
@@ -907,42 +1011,55 @@ function chat(phone = false) {
     (review ? confirmBox() : "") +
     command() +
     row(
+      b("publicScope", "What will be public?"),
+      b("brief:3", "Phone preview"),
+      phone
+        ? b("sample:5", "Send painting")
+        : b("sample:0", "Create a gallery"),
+      b("sample:4", "Publish"),
+    ) +
+    '<details class="commands" open><summary>Scripted commands & recovery</summary>' +
+    row(
       ...[
         "Show three photographic layouts",
         "Switch to Afterlight but keep my typography",
         "Keep this painting uncropped",
-        "Show this on my phone",
       ].map((x, i) => b("brief:" + i, x)),
     ) +
     row(
       ...prompts.map((t, n) =>
-        b(
-          "sample:" + n,
-          [
-            "New gallery",
-            "Second, darker",
-            "Keep type",
-            "Latest collection",
-            "Publish",
-            "Send painting",
-            "New collection",
-            "Edit details",
-            "Replace",
-            "Redo section",
-          ][n],
-        ),
+        n === 4 || n === (phone ? 5 : 0)
+          ? ""
+          : b(
+              "sample:" + n,
+              [
+                "New gallery",
+                "Second, darker",
+                "Keep type",
+                "Latest collection",
+                "Publish",
+                "Send painting",
+                "New collection",
+                "Edit details",
+                "Replace",
+                "Redo section",
+              ][n],
+            ),
       ),
     ) +
     row(
       b("transcript", "History"),
       b("interrupt", "Interrupt"),
       b("conflict", "Simulate conflict"),
+      phone && s.releases.length > 1 && !s.proposal
+        ? b("restore:1", "Review previous release")
+        : "",
       phone ? b("revoke", "Revoke phone") : jump("WhatsApp"),
       phone ? b("device", "Switch device") : "",
-      phone ? b("duplicate", "Redeliver") : "",
+      phone ? b("duplicate", "Redeliver") + b("delayed", "Delay message") : "",
       phone ? b("compressed", "Compressed image") : "",
     ) +
-    '</div><div class="proof">' +
+    '</details></div><div class="proof">' +
     tag(plan ? "Pending preview" : "Draft") +
     display(
       plan?.m || d,
@@ -958,7 +1075,9 @@ function say(text) {
     return toast("Verify the owner first");
   if (text.trim().toLowerCase() === "yes, publish") return release();
   if (loading) return;
-  if (/on my phone|phone preview/i.test(text))
+  if (/^(explain|show|what).*\b(public|visible|visitors)\b/i.test(text))
+    return action("publicScope");
+  if (/^(show|preview|how).*?(phone|mobile)\b|^phone preview/i.test(text))
     return dialog(
       '<div style="max-width:375px">' +
         display(s.proposal?.m || d, false, 0) +
@@ -1002,9 +1121,35 @@ function say(text) {
       answer = "";
     if (s.proposal && s.proposal.rev !== s.rev)
       answer = "Stale proposal. Reject and retry.";
-    else if (t.includes("publish")) {
+    else if (
+      /\b(no|not|never|without|except|don.t|avoid|exclude|instead)\b/.test(t) ||
+      names.filter((x) => t.includes(x.toLowerCase())).length > 1 ||
+      (/dark/.test(t) && /lighter|white/.test(t))
+    )
+      answer =
+        "No new change. Separate conflicting instructions or choose one option.";
+    else if (/everywhere|all placements|all appearances|shared source/.test(t))
+      answer =
+        "No change. To replace a shared original, open Work, inspect the artwork and review Replace everywhere.";
+    else if (
+      /^publish( (it|my website|my site|the site))?[.!]?$/i.test(t.trim())
+    ) {
       if (s.proposal) answer = "Apply the proposal before release review.";
       else return request();
+    } else if (/publish/.test(t))
+      answer =
+        "No release requested. Use Review to inspect all pages and works.";
+    else if (/undo|redo/.test(t))
+      answer =
+        "Use Undo or Redo once per draft change. The live site stays unchanged.";
+    else if (
+      /three.*(design|layout|direction|photo)/.test(t) &&
+      !t.includes("photo")
+    ) {
+      s.directions = true;
+      s.photos = false;
+      answer =
+        "Choose Quiet Wall, Folio No. 1 or Afterlight. Nothing has been applied.";
     } else if (/three.*photo/.test(t)) {
       s.directions = true;
       s.photos = true;
@@ -1032,7 +1177,7 @@ function say(text) {
         z.fit = "contain";
         note = "Selected image · contain";
       }
-    } else if (/only this collection/.test(t)) {
+    } else if (/only (this|the selected) collection/.test(t)) {
       if (z?.type !== "Gallery" || z.lock || m.density)
         answer = "Select an unlocked gallery with local density.";
       else {
@@ -1083,11 +1228,12 @@ function say(text) {
       note = names[m.theme] + " · all pages, placements retained";
       s.photos = false;
       s.directions = false;
-    } else if (t.includes("create") && /gallery|website/.test(t)) {
+    } else if (t.includes("create") && /gallery|website|portfolio/.test(t)) {
+      s.photos = false;
       s.directions = true;
       answer =
         "What should the site be called? Upload paintings or use the sample works and choose a direction.";
-    } else if (/second|first design|third|template|darker/.test(t)) {
+    } else if (/second|first design|third|darker/.test(t)) {
       if (/second|first design|third|template/.test(t)) {
         layout(m, t.includes("third") ? 2 : t.includes("first") ? 0 : 1);
         if (!m.pages[0].items.length)
@@ -1103,7 +1249,9 @@ function say(text) {
       }
       note = "Site layout and palette";
       s.directions = false;
-    } else if (/typography|keep type/.test(t)) {
+    } else if (/typography|keep type/.test(t) && /theme|template/.test(t))
+      answer = "Name one format and ask to keep type, or use Templates.";
+    else if (/typography|keep type/.test(t)) {
       m.font = style(d).font;
       m.ownFont = true;
       note = "Retain current typeface";
@@ -1130,24 +1278,38 @@ function say(text) {
       m.art[chosen].description = "Light on the horizon.";
       note = "Shared sample metadata · " + uses(chosen).join(", ");
     } else if (/homepage|replace this|regenerate/.test(t)) {
-      let a = t.includes("homepage") ? m.pages[0].items : m.pages[p].items,
-        place = t.includes("homepage") ? a.find((x) => x.type === "Image") : z;
-      if (place?.lock) answer = "Unlock the placement in Site first.";
-      else if (!visible(m.art[chosen]))
-        answer = "Choose a public work with current rights.";
-      else if (!place && t.includes("homepage")) {
-        a.unshift(section("Image", chosen));
-        note = "New Home cover";
-      } else if (place?.type === "Image") {
-        place.art = chosen;
-        note = "One placement · original unchanged";
-      } else if (place?.type === "Gallery") {
-        place.cols = place.cols === 2 ? 3 : 2;
-        note = "Selected gallery layout";
-      } else answer = "Select an image or gallery in Site.";
+      if (!/replace|add|feature|put|regenerate/.test(t))
+        answer = "Choose an action and an artwork first.";
+      else {
+        let a = t.includes("homepage") ? m.pages[0].items : m.pages[p].items,
+          place = t.includes("homepage")
+            ? a.find((x) => x.type === "Image")
+            : z;
+        if (place?.lock) answer = "Unlock the placement in Site first.";
+        else if (!visible(m.art[chosen]))
+          answer = "Choose a public work with current rights.";
+        else if (!place && t.includes("homepage")) {
+          a.unshift(section("Image", chosen));
+          note = "New Home cover";
+        } else if (place?.type === "Image") {
+          place.art = chosen;
+          note =
+            (t.includes("homepage") ? "Home" : page().title) +
+            " · " +
+            m.art[chosen].title +
+            " · one placement, original unchanged";
+        } else if (place?.type === "Gallery") {
+          place.cols = place.cols === 2 ? 3 : 2;
+          note = "Selected gallery layout";
+        } else answer = "Select an image or gallery in Site.";
+      }
     } else
       answer =
         "Which work or page? Select an artwork or try a suggested command.";
+    if (note && !s.proposal && JSON.stringify(m) === JSON.stringify(d)) {
+      answer = "Already set. No new change.";
+      note = "";
+    }
     if (note) s.proposal = { m, note, rev: r, phone };
     s.chat.push("Sedani · " + (answer || note));
     persist();
@@ -1751,14 +1913,17 @@ function domains() {
 function publish() {
   return (
     title("Release proof", bar("History", "Settings")) +
-    "<p>Review the entire draft. All fields below are included. Unapplied proposals stay separate.</p>" +
+    "<p>Review all pending edits. The change log includes studio fields. Only the rendered pages are visible to visitors.</p>" +
+    (s.live ? exposure(d) : "") +
     changes(s.live, d) +
     (s.proposal
       ? jump("Assistant", "Resolve proposal")
       : review
         ? confirmBox()
         : main("request", "Review entire draft")) +
-    row(b("unpublish", "Unpublish"), jump("Visitor", "See live")) +
+    (s.live
+      ? row(b("unpublish", "Unpublish"), jump("Visitor", "See live"))
+      : "") +
     grid(
       card(
         "Live simulation",
@@ -1802,7 +1967,9 @@ function request() {
 function confirmBox() {
   return card(
     "Entire draft r" + s.rev + " · expires in 2 minutes",
-    (route !== "Review" ? changes(s.live, d) : "") +
+    (route !== "Review"
+      ? (s.live ? exposure(d) : "") + changes(s.live, d)
+      : "") +
       row(
         main(
           "confirm",
@@ -2176,8 +2343,23 @@ function action(a) {
   }
   if (k === "menu")
     return dialog(
-      title("Studio") + bar(...primary, ...more) + jump("Start", "Welcome"),
+      title("Studio") +
+        bar(...primary, ...more) +
+        jump("Start", "Welcome") +
+        (study && s.owner ? b("resetStudy", "Reset this study") : ""),
     );
+  if (study && s.owner && s.auth && k === "resetStudy")
+    return dialog(
+      warn(
+        "Clear this study and its local drafts? Use synthetic files only. Uploaded media may remain in this browser until site data is cleared.",
+      ) + row(b("close", "Keep draft"), main("clearStudy", "Reset study")),
+    );
+  if (study && s.owner && s.auth && k === "clearStudy") {
+    localStorage.removeItem(key);
+    location.replace("?study=1#Start");
+    location.reload();
+    return;
+  }
   if (k === "reset") {
     localStorage.removeItem(key);
     return location.reload();
@@ -2187,7 +2369,9 @@ function action(a) {
     s.owner = true;
     persist();
     dlg.close();
-    return runPage(k === "verified" ? "Setup" : "Home");
+    return runPage(
+      k === "verified" && (!study || !s.d.profile) ? "Setup" : "Home",
+    );
   }
   if (k === "signup" || k === "login")
     return dialog(
@@ -2378,17 +2562,24 @@ function action(a) {
     s.activity.unshift("Connection failed. Choose a provider to retry.");
   }
   if (k === "pair") {
+    attachments = [];
+    chosen = 2;
     s.pair = true;
     s.activity.unshift("Phone verified");
   }
   if (k === "device") {
-    review = null;
+    invalidateSession();
     const savedSession = JSON.parse(localStorage.getItem(key));
     if (saved && savedSession?.pair) {
       s = savedSession;
       d = s.d;
       notice = "Continued from saved messages. Review again.";
     } else notice = "Save the draft before switching devices.";
+  }
+  if (k === "delayed") {
+    review = null;
+    notice =
+      "Simulated delayed delivery. No changes applied. Review the current draft again.";
   }
   if (k === "duplicate") {
     notice = s.processed?.includes(s.messageId)
@@ -2399,6 +2590,7 @@ function action(a) {
     notice = "Compressed sample. Send an original before replacing.";
   }
   if (k === "sample") {
+    if (n === 5 && loading) return;
     if (n === 5) {
       chosen = attachments[0] ?? 2;
       s.messageId = id();
@@ -2448,6 +2640,13 @@ function action(a) {
     notice =
       k === "interrupt" ? "Interrupted. Retry last command." : "Cancelled.";
   }
+  if (k === "publicScope")
+    return dialog(
+      title("Visitor view · draft r" + s.rev) +
+        exposure(d) +
+        display(d, false, 0),
+      true,
+    );
   if (k === "retry") return say(s.last || prompts[0]);
   if (k === "brief")
     return say(
@@ -2461,7 +2660,13 @@ function action(a) {
   if (k === "direction")
     return say(["First design", "Use second design", "Third template"][n]);
   if (k === "correct") {
-    chosen = (chosen + 1) % 20;
+    const next = d.art
+      .slice(chosen + 1)
+      .concat(d.art.slice(0, chosen))
+      .find((a) => visible(a));
+    if (!next) return toast("No other permitted work");
+    chosen = next.n;
+    attachments = [chosen];
     return say("Replace on homepage");
   }
   if (k === "compare")
@@ -2497,9 +2702,12 @@ function action(a) {
   }
   if (k === "restore" || k === "displaced")
     return dialog(
-      warn(
-        "Restore into a new draft? The current draft replaces the protected checkpoint. Live stays unchanged.",
-      ) + main("restoreNow:" + (k === "restore" ? n : -1), "Confirm restore"),
+      display(protect(n < 0 ? s.displaced : s.releases[n]), false, 0) +
+        changes(d, protect(n < 0 ? s.displaced : s.releases[n])) +
+        warn(
+          "Restore into a new draft? The current draft replaces the protected checkpoint. Live stays unchanged.",
+        ) +
+        main("restoreNow:" + (k === "restore" ? n : -1), "Confirm restore"),
     );
   if (k === "restoreNow") {
     let old = n < 0 ? s.displaced : s.releases[n];
@@ -2960,6 +3168,12 @@ document.addEventListener("focusout", (e) => {
     edit("Text", (m) => (m.pages[p].items[j].text = e.target.innerText));
 });
 document.onchange = (e) => {
+  if (e.target.dataset.reel && !stale && !pendingSecurity)
+    return editions.turn(
+      e.target,
+      "pick:" + e.target.dataset.reel.split(",")[e.target.value],
+    );
+
   let t = e.target,
     k = t.dataset.key,
     v = t.value;

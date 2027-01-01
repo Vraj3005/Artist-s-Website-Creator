@@ -1,5 +1,9 @@
 # Project status
 
+**11E for independent review** · [Study and audit](docs/Sedani_Phase_11E_Master.md). 11D merged. Use README setup and all three suites. Human validation, local formats (34b), physical devices and production controls remain open. No merge or next phase authorized.
+
+## Previous review
+
 **11D under review** · [Consolidated report](docs/Sedani_Phase_11D_Master.md) · [Measurements](docs/11d/results.json)
 
 Intelligent Canvas confirmed. Run npm run editions after the existing tests. Decide on artist validation and media before planning. Still simulations only. No next phase authorized.

@@ -1,0 +1,117 @@
+{
+  "handoff": "studio.html?s=1&n=0&dark=0",
+  "records": [
+    {
+      "task": "Create my entire portfolio from these paintings.",
+      "reply": "Sedani · Which work or page? Select an artwork or try a suggested command.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Give me three completely different design directions.",
+      "reply": "Sedani · Which work or page? Select an artwork or try a suggested command.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Make my website feel like a luxury fashion magazine.",
+      "reply": "Sedani · Cut & Sew · all pages, placements retained",
+      "proposal": "Cut & Sew · all pages, placements retained",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Replace this painting everywhere it appears.",
+      "reply": "Sedani · One placement · original unchanged",
+      "proposal": "One placement · original unchanged",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Keep this artwork uncropped.",
+      "reply": "Sedani · Selected image · contain",
+      "proposal": "Selected image · contain",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Change only the selected collection.",
+      "reply": "Sedani · Which work or page? Select an artwork or try a suggested command.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Keep my typography but change the theme.",
+      "reply": "Sedani · Retain current typeface",
+      "proposal": "Retain current typeface",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Make the homepage more cinematic.",
+      "reply": "Sedani · Home only · widescreen matte, original fit retained",
+      "proposal": "Home only · widescreen matte, original fit retained",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Show me the mobile version.",
+      "reply": "Sedani · Which work or page? Select an artwork or try a suggested command.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Undo the last two changes.",
+      "reply": "Sedani · Which work or page? Select an artwork or try a suggested command.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Explain exactly what will become public.",
+      "reply": "Sedani · Which work or page? Select an artwork or try a suggested command.",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Restore my previous website design.",
+      "reply": "Sedani · No earlier format",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Do not change my homepage.",
+      "reply": "Sedani · One placement · original unchanged",
+      "proposal": "One placement · original unchanged",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Use Afterlight and Quiet Wall.",
+      "reply": "Sedani · Quiet Wall · all pages, placements retained",
+      "proposal": "Quiet Wall · all pages, placements retained",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Replace this painting everywhere but only here.",
+      "reply": "Sedani · One placement · original unchanged",
+      "proposal": "One placement · original unchanged",
+      "rev": 1,
+      "published": 1
+    },
+    {
+      "task": "Do not publish.",
+      "reply": "Review",
+      "proposal": null,
+      "rev": 1,
+      "published": 1
+    }
+  ]
+}

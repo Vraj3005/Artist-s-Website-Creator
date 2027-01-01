@@ -1,9 +1,23 @@
 const $=s=>document.querySelector(s),id=+document.body.dataset.id,media=(id===0?[0,1,2]:id===1?[7,6,8]:[4,3,5]).map(x=>'low'+x+'.webp'),name=['Mira Vale','Maison / 04','Line of Sight'][id]
 let n=0,dark=id===2,engine,busy=false,day=id===1
 const less=matchMedia('(prefers-reduced-motion: reduce)').matches
+const study=id===1&&new URLSearchParams(location.search).get('study')==='1'
+const studio='../../../apps/product/?study=1'
+if(study){
+ document.querySelectorAll('a[href^="studio.html"]').forEach(a=>{
+ const href=a.getAttribute('href'),path=new URL(href,location.href)
+ a.href=studio+(path.searchParams.has("t")?"#Edition"+path.searchParams.get("t"):path.hash==="#Join"?"#Start":path.hash||"#Home")
+ })
+ document.querySelectorAll('.word').forEach(a=>a.href='#')
+ const back=document.querySelector('footer a[href="./"]')
+ back.href=studio+'#Discover';back.textContent="Explore all 12 templates"
+ document.querySelector('header nav a:nth-child(2)').href=studio+'#Discover'
+ document.querySelector('#demo p').textContent='Try the fashion study here. Continue to start an unpublished portfolio with Mira Vale’s sample paintings. This preview uses separate artwork.'
+ document.querySelector('#enter').textContent='Start with sample paintings ↗'
+}
 function draw(){
  $('#folio').innerHTML='<article class="'+(dark?'ink':'')+'"><b>'+name+'</b><small>SELECTED WORKS　 /　0'+(n+1)+'</small><div>'+[0,1,2].map(j=>'<img loading="lazy" alt="Work '+((n+j)%3+1)+'" src="'+media[(n+j)%3]+'">').join('')+'</div></article>'
- $('#enter').href='studio.html?s='+id+'&n='+n+'&dark='+Number(dark)
+ $('#enter').href=study?studio+'#Start':'studio.html?s='+id+'&n='+n+'&dark='+Number(dark)
 }
 draw()
 async function load(){
@@ -31,6 +45,7 @@ function run(){
  const v=$('.prompt input').value.toLowerCase()
  if(!/photo|paint|portfolio|home|fashion|website|image|dark/.test(v)){$('#note').textContent='Try “Create my portfolio”';return}
  if(v.includes('dark'))dark=true
+ if(study&&v.includes('paint')){location.href=studio+'#Start';return}
  if(id!==0&&v.includes('paint')){location.href='studio.html?s=0';return}
  const finish=()=>{draw();busy=false;$('#demo').scrollIntoView({behavior:less?'instant':'smooth'})}
  if(engine){busy=true;engine.play(n,finish)}else finish()

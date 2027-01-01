@@ -1,0 +1,90 @@
+
+> build
+> node build.mjs
+
+
+> test
+> node tests/review.mjs && node tests/privacy.mjs && node tests/product.mjs && node tests/run.mjs
+
+14 offline review assertions passed
+5 Phase 11D PR assertions passed
+12 Phase 11E assertions passed
+✔ visitor loses stale release before reload: withdraw (4960.558556ms)
+✔ visitor loses stale release before reload: unpublish (4264.394534ms)
+✔ interrupted revoke requires retry then survives reload (3900.126873ms)
+✔ interrupted logout requires retry then survives reload (4027.251298ms)
+✔ interrupted end requires retry then survives reload (4692.320368ms)
+✔ unsaved owner draft is exportable after another tab unpublishes (3522.473158ms)
+✔ first paint after delayed media startup: withdraw (2867.33364ms)
+✔ first paint after delayed media startup: unpublish (3202.248026ms)
+✔ focused About copy remains recoverable only for the current owner (3442.847447ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34980.470976
+{"ov":[],"errors":[],"flows":["Mobile consent, onboard, multi-turn draft, release","Image intake, duplicate, reload, collection","Page, section, duplication, lock and history","Template switch and restore","DNS recovery","WhatsApp correction, expiry, activation failure, receipt, replay and revoke","Visitor to Inbox with failed reply and retry","Withdrawal survives release restore","Scoped read and revoke","Viewer denial and unsaved recovery","Support handoff","Low data and payment recovery","Interrupted assistant and retry","Independent tab stale draft and reload","Independent browser context"],"axe":[],"perf":[[145.60000000149012,1541289],[146.40000000037253,1541289]]}
+157 [] [] [
+  { k: 'A', ready: 111.79999999888241, bytes: 1200510 },
+  { k: 'B', ready: 79.30000000074506, bytes: 1158164 },
+  { k: 'C', ready: 92.40000000037253, bytes: 1189172 }
+] [
+  'Theme independence and persistence',
+  'Keyboard proposal, apply, undo, redo, typography lock',
+  'Favorite, compare, Escape',
+  'Remote correction, expiry denial, approval, replay denial, unlink',
+  'Read grant and revoke',
+  'Viewer denied edit and release review',
+  'Home handoff, cancellation, interruption, retry, rejection',
+  'Revision invalidation and owner device revocation',
+  'Batch metadata duplicate and unsupported type',
+  'Landscape long title, command shortcut, Escape'
+] []
+Conversation publication 3595 ms
+remote publication 2215 ms
+visitor, inquiry, analytics, correction, duplicate, delay, recovery, conflict and revocation passed
+Templates publication 767 ms
+Blank publication 481 ms
+Upload publication 956 ms
+PASSED
+
+> editions
+> node tests/impact.mjs && node tests/switches.mjs && node tests/edge.mjs && node tests/editions.mjs
+
+✔ Quiet Wall selector and replacement list agree (6445.832466ms)
+✔ Footer edit respects inherited palette and type (2976.857073ms)
+✔ Footer edit respects explicit palette and locked font (2785.064794ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12399.853086
+132 directed transitions and returns, 276 Apply and 276 Cancel checks
+3 scripted studio proposals, paired chat choice and visitor restrictions passed
+Comparison, customization, 36 narrow empty / extreme image and long content checks passed
+0 []
+1 []
+2 []
+3 []
+4 []
+5 []
+6 []
+7 []
+8 []
+9 []
+10 []
+11 []
+PASSED
+40 messages, 200 works, comparison, keyboard sequence and room navigation 70 observations
+Print Lab 320
+Print Lab 390
+Print Lab 768
+Print Lab 1024
+Print Lab 1440
+Print Lab 1920

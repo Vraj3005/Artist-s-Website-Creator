@@ -71,6 +71,10 @@ try {
     for (let w of [1440, 390, 320, 768, 1024, 1920]) {
       await p.setViewportSize({ width: w, height: w < 500 ? 844 : 900 });
       const check = await p.evaluate(async () => {
+        // Let responsive picture selection settle before asserting the final source decodes.
+        await new Promise((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(r)),
+        );
         await Promise.all([...document.images].map((x) => x.decode()));
         await new Promise((r) =>
           requestAnimationFrame(() => requestAnimationFrame(r)),
@@ -94,8 +98,8 @@ try {
       if (w === 1440 || w === 390) {
         const img = await p.screenshot({ type: "jpeg", quality: 83 });
         if (process.env.CAPTURE)
-          await sharp(img).toFile("docs/11d/" + k + "-" + w + ".jpg");
-        if (w === 1440 && process.env.CAPTURE)
+          await sharp(img).toFile("docs/11e/" + k + "-" + w + ".jpg");
+        if (w === 1440 && k >= 10 && process.env.CAPTURE)
           await sharp(img)
             .resize(620)
             .webp()
@@ -137,7 +141,7 @@ try {
     await ctx.close();
   }
   if (process.env.CAPTURE)
-    fs.writeFileSync("docs/11d/results.json", JSON.stringify(rows, null, 2));
+    fs.writeFileSync("docs/11e/results.json", JSON.stringify(rows, null, 2));
   assert.deepEqual(
     rows.flatMap((x) => x.axe || []),
     [],

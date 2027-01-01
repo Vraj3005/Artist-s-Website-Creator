@@ -1,0 +1,702 @@
+[
+  {
+    "w": 320,
+    "route": "Discover",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Discover",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Work",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Work",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Assistant",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Assistant",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Review",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Review",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Templates",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 320,
+    "route": "Templates",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Discover",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Discover",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Work",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Work",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Assistant",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Assistant",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Review",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Review",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Templates",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 390,
+    "route": "Templates",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Discover",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Discover",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Work",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Work",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Assistant",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Assistant",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Review",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Review",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Templates",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 560,
+    "route": "Templates",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Discover",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Discover",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Work",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Work",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Assistant",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Assistant",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Review",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Review",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Templates",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 768,
+    "route": "Templates",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Discover",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Discover",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Work",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Work",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Assistant",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Assistant",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Review",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Review",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Templates",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1024,
+    "route": "Templates",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Discover",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Discover",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Work",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Work",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Assistant",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Assistant",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Review",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Review",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Templates",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1440,
+    "route": "Templates",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Discover",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Discover",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Work",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Work",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Assistant",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Assistant",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Review",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Review",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Templates",
+    "tone": "light",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "w": 1920,
+    "route": "Templates",
+    "tone": "dark",
+    "numbers": [
+      0,
+      0,
+      0
+    ]
+  }
+]

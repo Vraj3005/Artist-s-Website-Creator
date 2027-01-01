@@ -1,5 +1,9 @@
 # Change record
 
+## 11E · Connected experience
+
+Connected Print Lab to a resettable unpublished portfolio. Added public sample browsing, safer conversational scope, release summaries, phone corrections and restoration. Refined Loop Study, Room Guide and narrow image delivery. Added journey, responsive and throttled tests.
+
 ## 11D · Artist editions
 
 Twelve portfolio readers, integrated draft and chat controls, sample artwork, main-target review policy, preservation and responsive browser tests.
