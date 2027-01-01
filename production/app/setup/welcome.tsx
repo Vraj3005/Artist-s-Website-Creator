@@ -114,7 +114,7 @@ export default function Welcome({
         result,
       });
       if (!response.ok) throw Error();
-      if (result === "accept") location.assign("/canvas?w=" + w);
+      if (result === "accept") location.assign("/canvas?w=" + w + "&view=Home");
       else review(null);
     } catch {
       warn("Decision unavailable. Reload to check your draft before retrying.");

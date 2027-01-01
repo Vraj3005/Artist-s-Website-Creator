@@ -18,6 +18,6 @@ export default async function Page({
   } catch {
     redirect("/access?failed=1");
   }
-  if (initial.started) redirect("/canvas?w=" + w);
+  if (initial.started) redirect("/canvas?w=" + w + "&view=Home");
   return <Welcome w={w} initial={initial} />;
 }

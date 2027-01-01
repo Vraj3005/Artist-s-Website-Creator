@@ -41,7 +41,7 @@ export function Inspector({
         ))}
       </div>
       {draft.art.map((a) => (
-        <details key={a.id}>
+        <details key={a.id} open={a.id === active || undefined}>
           <summary>
             {a.title} ·{" "}
             {denied.includes(a.id)
@@ -171,6 +171,9 @@ export function Inspector({
           <strong>This placement only</strong>
           <label>
             Image fit
+            <strong>
+              Placement only · {draft.art.find((a) => a.id === item.art)?.title}
+            </strong>
             <select name="fit" defaultValue={item.fit}>
               <option value="contain">Show original</option>
               <option value="cover">Fill frame</option>
