@@ -88,3 +88,50 @@ assert.equal(run({ number: p.pr, id: 115 }), "triage");
 pr.sha = "f".repeat(40);
 assert.equal(run({ number: p.pr, id: 116 }), "hold");
 console.log("12 Phase 11E assertions passed");
+for (const phase of ["12A", "12B", "12C", "12D"]) {
+  p.phase = phase;
+  pr.branch = phase === "12A" ? "phase-12" : "phase-" + phase.toLowerCase();
+  p.baseSha = pr.baseSha = "1".repeat(40);
+  for (const terminal of ["READY", "DECISION"]) {
+    db = new DatabaseSync(":memory:");
+    const check = (status, opts = {}) =>
+      run({
+        number: p.pr,
+        body:
+          "[SEDANI-REVIEW] " +
+          pr.sha +
+          "\n" +
+          status +
+          "\nSTANDING-MERGE " +
+          pr.baseSha,
+        ...opts,
+      });
+    p.headSha = pr.sha = "2".repeat(40);
+    for (const bad of [
+      { edited: true },
+      { verified: false },
+      { authorId: 1 },
+      { appId: 3 },
+      { number: 1 },
+    ])
+      assert.equal(check("FIX", bad), "ignore");
+    pr.baseSha = "9".repeat(40);
+    assert.equal(check("READY"), "ignore");
+    pr.baseSha = p.baseSha;
+    assert.equal(check("FIX"), "triage");
+    assert.equal(check("FIX"), "ignore");
+    pr.sha = "3".repeat(40);
+    assert.equal(check("FIX"), "ignore");
+    p.headSha = pr.sha;
+    assert.equal(check("FIX", { id: "2".repeat(40) }), "ignore");
+    assert.equal(check("FIX"), "triage");
+    p.headSha = pr.sha = "4".repeat(40);
+    assert.equal(check("FIX"), "hold");
+    assert.equal(run({ number: p.pr }, "READY"), "hold");
+    assert.equal(check(terminal), terminal === "READY" ? "preflight" : "owner");
+    assert.equal(check(terminal), "hold");
+  }
+}
+console.log(
+  "12A–D review gates passed including both terminal paths after two fixes",
+);

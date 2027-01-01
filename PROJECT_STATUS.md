@@ -1,5 +1,9 @@
 # Project status
 
+[12A · Engineering foundation](docs/Phase_12A.md) · Local development only. 11E merged. Identity follows verified technical review.
+
+## Historical record
+
 **11E for independent review** · [Study and audit](docs/Sedani_Phase_11E_Master.md). 11D merged. Use README setup and all three suites. Human validation, local formats (34b), physical devices and production controls remain open. No merge or next phase authorized.
 
 ## Previous review
