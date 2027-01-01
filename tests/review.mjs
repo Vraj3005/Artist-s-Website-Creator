@@ -88,9 +88,11 @@ assert.equal(run({ number: p.pr, id: 115 }), "triage");
 pr.sha = "f".repeat(40);
 assert.equal(run({ number: p.pr, id: 116 }), "hold");
 console.log("12 Phase 11E assertions passed");
-for (const phase of ["12A", "12B", "12C", "12D"]) {
+for (const phase of ["12A", "12B", "12C", "12D", "13A", "13B", "13C", "13D"]) {
   p.phase = phase;
-  pr.branch = phase === "12A" ? "phase-12" : "phase-" + phase.toLowerCase();
+  pr.branch = phase.endsWith("A")
+    ? "phase-" + phase.slice(0, 2)
+    : "phase-" + phase.toLowerCase();
   p.baseSha = pr.baseSha = "1".repeat(40);
   for (const terminal of ["READY", "DECISION"]) {
     db = new DatabaseSync(":memory:");
@@ -103,7 +105,9 @@ for (const phase of ["12A", "12B", "12C", "12D"]) {
           "\n" +
           status +
           "\nReviewed base " +
-          pr.baseSha,
+          pr.baseSha +
+          "\nStanding merge authorized for Phase " +
+          p.phase,
         ...opts,
       });
     p.headSha = pr.sha = "2".repeat(40);
@@ -128,12 +132,49 @@ for (const phase of ["12A", "12B", "12C", "12D"]) {
     p.headSha = pr.sha = "4".repeat(40);
     assert.equal(check("FIX"), "hold");
     assert.equal(run({ number: p.pr }, "READY"), "hold");
+    if (phase.startsWith("13")) {
+      const lines = [
+        "[SEDANI-REVIEW] " + pr.sha,
+        "READY",
+        "Reviewed base " + pr.baseSha,
+        "Standing merge authorized for Phase " + phase,
+      ];
+      for (const bad of [
+        { authorId: 99 },
+        { appId: 7 },
+        { edited: true },
+        { verified: false },
+        {
+          body: ["[SEDANI-REVIEW] " + "3".repeat(40), ...lines.slice(1)].join(
+            "\n",
+          ),
+        },
+      ])
+        assert.equal(check("READY", bad), "ignore");
+      for (const bad of [
+        lines.slice(0, 3),
+        [...lines.slice(0, 3), "Standing merge authorized for Phase 12D"],
+        [...lines, lines[0]],
+        [...lines, "FIX"],
+        [...lines, "DECISION"],
+        [...lines, "READY"],
+      ])
+        for (const separator of ["\n", "\r\n"]) {
+          assert.equal(check("READY", { body: bad.join(separator) }), "hold");
+          assert.equal(
+            db
+              .prepare("select count(*) n from reviews where pr=? and sha=?")
+              .get(p.pr, pr.sha).n,
+            0,
+          );
+        }
+    }
     assert.equal(check(terminal), terminal === "READY" ? "preflight" : "owner");
     assert.equal(check(terminal), "hold");
   }
 }
 console.log(
-  "12A–D review gates passed including both terminal paths after two fixes",
+  "12A–D and 13A–D review gates passed including both terminal paths after two fixes",
 );
 for (const newline of ["\n", "\r\n"]) {
   db = new DatabaseSync(":memory:");
@@ -145,10 +186,33 @@ for (const newline of ["\n", "\r\n"]) {
         "[SEDANI-REVIEW] " + pr.sha,
         "READY",
         ...lines,
-        "Standing merge authorized.",
+        "Standing merge authorized for Phase " + p.phase,
       ].join(newline),
     });
+  const phaseLine = "Standing merge authorized for Phase " + p.phase;
+  const other = "Standing merge authorized for Phase 13B";
+  for (const extra of [
+    [],
+    ["wrong"],
+    ["example", phaseLine],
+    [phaseLine, phaseLine],
+    [phaseLine, other],
+  ]) {
+    assert.equal(
+      run({
+        number: p.pr,
+        body: ["[SEDANI-REVIEW] " + pr.sha, "READY", marker, ...extra].join(
+          newline,
+        ),
+      }),
+      "hold",
+    );
+  }
   for (const bad of [
+    [marker, other],
+    [marker, phaseLine],
+    ["example", marker],
+    [marker, "example"],
     [],
     [marker, marker],
     [marker + " "],
@@ -159,5 +223,12 @@ for (const newline of ["\n", "\r\n"]) {
   ])
     assert.equal(ready(...bad), "hold");
   assert.equal(ready(marker), "preflight");
+  p.phase = "12D";
+  pr.branch = "phase-12d";
+  db = new DatabaseSync(":memory:");
+  assert.equal(ready("example", marker), "hold");
+  assert.equal(ready(marker), "preflight");
+  p.phase = "13D";
+  pr.branch = "phase-13d";
   assert.equal(ready(marker), "hold");
 }

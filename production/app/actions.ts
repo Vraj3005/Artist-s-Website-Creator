@@ -6,7 +6,7 @@ import { database, record } from "../src/database";
 import { login, logout, rename, Denied } from "../src/identity";
 
 export async function account(data: FormData) {
-  let next = "/";
+  let next = "/access";
   try {
     await assertLocal();
     const jar = await cookies();
@@ -33,7 +33,7 @@ export async function account(data: FormData) {
     } else throw new Denied();
   } catch (e) {
     if (!(e instanceof Denied)) record("operation-error");
-    next = "/?failed=1";
+    next = "/access?failed=1";
   }
   redirect(next);
 }

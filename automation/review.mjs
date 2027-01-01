@@ -8,13 +8,31 @@ const branches = new Map([
   ["12B", "phase-12b"],
   ["12C", "phase-12c"],
   ["12D", "phase-12d"],
+  ["13A", "phase-13"],
+  ["13B", "phase-13b"],
+  ["13C", "phase-13c"],
+  ["13D", "phase-13d"],
 ]);
 function reviewedBase(body, sha) {
   const markers = body
     .split(/\r?\n/)
     .slice(2)
     .filter((line) => /^\s*reviewed\s+base/i.test(line));
-  return markers.length === 1 && markers[0] === "Reviewed base " + sha;
+  return (
+    markers.length === 1 && body.split(/\r?\n/)[2] === "Reviewed base " + sha
+  );
+}
+function phaseMarker(body, phase) {
+  const lines = body.split(/\r?\n/);
+  return (
+    !lines
+      .slice(4)
+      .some((line) =>
+        /^\s*(?:\[SEDANI-REVIEW\]|(?:FIX|READY|DECISION)\s*$)/i.test(line),
+      ) &&
+    lines[3] === "Standing merge authorized for Phase " + phase &&
+    lines.filter((line) => /^\s*standing\s+merge/i.test(line)).length === 1
+  );
 }
 export function inspect(db, policy, event, pr) {
   const repo = "Vraj3005/Artist-s-Website-Creator";
@@ -32,7 +50,7 @@ export function inspect(db, policy, event, pr) {
     event.number !== policy.pr ||
     pr.headRepo !== repo ||
     pr.branch !== branches.get(policy.phase ?? "11C") ||
-    (policy.phase?.startsWith("12") &&
+    (/^(12|13)/.test(policy.phase ?? "") &&
       (!/^[a-f0-9]{40}$/.test(policy.baseSha) ||
         policy.baseSha !== pr.baseSha ||
         policy.headSha !== pr.sha)) ||
@@ -62,9 +80,11 @@ export function inspect(db, policy, event, pr) {
       return "hold";
     // A machine-readable authorization permits preflight only. Never execute prose.
     if (
-      policy.phase?.startsWith("12") &&
+      /^(12|13)/.test(policy.phase ?? "") &&
       m[2] === "READY" &&
-      !reviewedBase(event.body, pr.baseSha)
+      (!reviewedBase(event.body, pr.baseSha) ||
+        (policy.phase.startsWith("13") &&
+          !phaseMarker(event.body, policy.phase)))
     )
       return "hold";
     const ok = db
@@ -74,7 +94,7 @@ export function inspect(db, policy, event, pr) {
       ? {
           FIX: "triage",
           DECISION: "owner",
-          READY: policy.phase?.startsWith("12") ? "preflight" : "approval",
+          READY: /^(12|13)/.test(policy.phase ?? "") ? "preflight" : "approval",
         }[m[2]]
       : "ignore";
   } finally {

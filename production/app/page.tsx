@@ -1,94 +1,84 @@
-import SessionButton from "./session-button";
-import { cookies } from "next/headers";
-import { database, record } from "../src/database";
-import { home, Denied } from "../src/identity";
-import { account } from "./actions";
-export const dynamic = "force-dynamic";
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ failed?: string }>;
-}) {
-  const token = (await cookies()).get("studio")?.value;
-  let ready = false,
-    info;
-  const enabled = process.env.SEDANI_LOCAL_LOGIN === "enabled";
-  try {
-    ready =
-      (
-        await database().query(
-          "select 1 from migrations where name='002_identity.sql'",
-        )
-      ).rowCount === 1;
-    if (ready && token && enabled) info = await home(database(), token);
-  } catch (e) {
-    if (!(e instanceof Denied)) {
-      ready = false;
-      record("unavailable");
-    }
-  }
+import { Start, Press, Examples } from "./press";
+import "./press.css";
+export const metadata = { title: "Sedani — The portfolio print lab" };
+export default function Landing() {
   return (
-    <main>
+    <main className="press">
       <header>
-        Sedani <small>Studio / Local development</small>
-      </header>
-      <h1>{info ? info.user.label : "Artist studio"}</h1>
-      <p role="status">
-        {ready
-          ? "Database connected · Foundation installed"
-          : "Storage unavailable. Check local configuration and migrations."}
-      </p>
-      {(await searchParams).failed && (
-        <p role="alert">
-          Request declined. Check your code or access and try again.
-        </p>
-      )}
-      {ready &&
-        enabled &&
-        (info ? (
-          <>
-            <form action={account}>
-              <SessionButton />
-            </form>
-            {info.spaces.map((w) => (
-              <section key={w.id}>
-                <small>{w.owner ? "Owner" : "Read only"}</small>
-                <h2>{w.name}</h2>
-                {w.owner && (
-                  <a className="open" href={"/canvas?w=" + w.id}>
-                    Open canvas ↗
-                  </a>
-                )}
-                {w.owner && (
-                  <form action={account}>
-                    <input type="hidden" name="workspace" value={w.id} />
-                    <label>
-                      Workspace name{" "}
-                      <input
-                        name="name"
-                        defaultValue={w.name}
-                        required
-                        maxLength={100}
-                      />
-                    </label>
-                    <button name="action" value="rename">
-                      Rename
-                    </button>
-                  </form>
-                )}
-              </section>
+        <a className="word" href="/">
+          ✺ sedani
+        </a>
+        <nav>
+          <a href="#editions">Templates</a>
+          <a href="#edit">Studio</a>
+          <a href="#plans">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a href="/access">Sign in</a>
+        <Start>Start creating ↗</Start>
+        <details className="mobileMenu">
+          <summary>Menu</summary>
+          <nav>
+            {["editions", "edit", "plans", "faq", "access"].map((s, i) => (
+              <a key={s} href={i === 4 ? "/access" : "#" + s}>
+                {["Templates", "Studio", "Pricing", "FAQ", "Sign in"][i]}
+              </a>
             ))}
-          </>
-        ) : (
-          <form action={account}>
-            {token && <p>Session unavailable. Sign in again.</p>}
-            <label>
-              Local one-time code{" "}
-              <input type="password" name="code" required autoComplete="off" />
-            </label>
-            <SessionButton login />
-          </form>
+          </nav>
+        </details>
+      </header>
+      <Press />
+      <Examples />
+      <section className="spread" id="plans">
+        <div>
+          <small>04 / OUT OF STUDIO</small>
+          <h2>On the move?</h2>
+          <p>
+            We’re designing WhatsApp updates for busy studios. Send a painting,
+            review the placement, then reply “Yes, publish” for that exact
+            version. Messaging and connected assistants are offline.
+          </p>
+        </div>
+        <div>
+          <small>05 / PRICING</small>
+          <h2>From draft to site.</h2>
+          <p>
+            Studio access for drafting and a publishing plan for hosting are
+            under consideration. Plans and prices are provisional. Only local
+            test releases are available today.
+          </p>
+          <a href="/access">Explore local access ↗</a>
+        </div>
+      </section>
+      <section id="faq">
+        <h2>Good to know.</h2>
+        {[
+          [
+            "Is this AI?",
+            "The studio supports specific written instructions. You review each proposal. Live AI is disabled.",
+          ],
+          [
+            "Can I edit by hand?",
+            "Yes. Open the canvas inspector to fine-tune individual placements without altering the original work.",
+          ],
+          [
+            "Can I share a live site?",
+            "Only test publication is available. Use synthetic content while testing. Public hosting and custom domains are planned.",
+          ],
+        ].map(([q, a]) => (
+          <details key={q}>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
         ))}
+      </section>
+      <footer>
+        <a className="word" href="#">
+          ✺ sedani
+        </a>
+        <Start>Start a portfolio ↗</Start>
+        <small>© Sedani Digital · Development edition</small>
+      </footer>
     </main>
   );
 }

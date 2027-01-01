@@ -12,7 +12,7 @@ export default async function Canvas({
 }) {
   const token = (await cookies()).get("studio")?.value;
   const { w } = await searchParams;
-  if (!token || !w) redirect("/");
+  if (!token || !w) redirect("/access");
   try {
     const state = await workspace({ db: database(), token, w });
     return <Editor w={w} initial={state} />;
@@ -22,7 +22,7 @@ export default async function Canvas({
   return (
     <main>
       <h1>Studio unavailable</h1>
-      <a href="/">Check access or sign in again</a>
+      <a href="/access">Check access or sign in again</a>
     </main>
   );
 }

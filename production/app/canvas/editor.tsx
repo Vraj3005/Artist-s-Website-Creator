@@ -362,7 +362,7 @@ export default function Editor({ initial, w }: { initial: Studio; w: string }) {
   return (
     <main className="canvas">
       <header>
-        <a href="/" className="brand">
+        <a href="/access" className="brand">
           Sedani<span>✳</span>
         </a>
         <span className="status">
