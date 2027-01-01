@@ -2,7 +2,10 @@ import type { Command, Portfolio } from "../../src/model";
 import { Print } from "./portfolio";
 import { studies, addPrint } from "../../src/studies";
 export type Selection = Portfolio["pages"][number]["sections"][number];
+type ProfileEdits = Partial<Pick<Portfolio["profile"], "name" | "bio">>;
 export function Inspector({
+  profileEdits,
+  editProfile,
   draft,
   denied,
   selected,
@@ -10,6 +13,8 @@ export function Inspector({
   propose,
   active,
 }: {
+  profileEdits: ProfileEdits;
+  editProfile: (edits: ProfileEdits) => void;
   draft: Portfolio;
   denied: string[];
   selected: Selection;
@@ -239,7 +244,10 @@ export function Inspector({
               name="name"
               required
               maxLength={120}
-              defaultValue={draft.profile.name}
+              value={profileEdits.name ?? draft.profile.name}
+              onChange={(e) =>
+                editProfile({ ...profileEdits, name: e.target.value })
+              }
             />
           </label>
           <label>
@@ -247,10 +255,27 @@ export function Inspector({
             <textarea
               name="bio"
               maxLength={3000}
-              defaultValue={draft.profile.bio}
+              value={profileEdits.bio ?? draft.profile.bio}
+              onChange={(e) =>
+                editProfile({ ...profileEdits, bio: e.target.value })
+              }
             />
           </label>
           <button>Review profile</button>
+          {Object.keys(profileEdits).length > 0 && (
+            <>
+              <small>
+                Unsaved in this tab. Review separately before reloading.
+              </small>
+              <button
+                type="button"
+                className="soft"
+                onClick={() => editProfile({})}
+              >
+                Discard profile edits
+              </button>
+            </>
+          )}
         </form>
         <form
           key={selected.id}

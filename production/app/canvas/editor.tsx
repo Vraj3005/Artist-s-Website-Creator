@@ -240,6 +240,9 @@ export default function Editor({
     history.replaceState(history.state, "", url);
     window.scrollTo(0, 0);
   }
+  const [profileEdits, editProfile] = useState<{ name?: string; bio?: string }>(
+    {},
+  );
   const [studio, setStudio] = useState(initial);
   const [plan, setPlan] = useState<Review | null>(null);
   const [busy, setBusy] = useState(false);
@@ -324,6 +327,13 @@ export default function Editor({
         );
         return;
       }
+      if (
+        action.kind === "decision" &&
+        action.result === "accept" &&
+        plan?.intent.type === "profile" &&
+        plan.operation === action.id
+      )
+        editProfile({});
       setStudio(r.studio);
       setPlan(r.plan);
       if (r.plan) move("Site");
@@ -616,6 +626,8 @@ export default function Editor({
                     (draft && current ? (
                       <Inspector
                         key={base}
+                        profileEdits={profileEdits}
+                        editProfile={editProfile}
                         draft={draft}
                         denied={withdrawn}
                         selected={current}

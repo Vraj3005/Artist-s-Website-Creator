@@ -244,6 +244,7 @@ try {
   await see("Saved to draft · r3");
   await compareSurface("cover", "50% 100%");
   await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+  const differences = [];
   const inspectLayout = async (design) => {
     await hit("Preview");
     const article = page.locator(".folio");
@@ -282,6 +283,30 @@ try {
           path: process.env.SHOTS + "/" + design.split(" ")[0] + width + ".jpg",
         });
     }
+    await hit("Mobile width");
+    const geometry = [];
+    for (const width of [1440, 500]) {
+      await page.setViewportSize({ width, height: 860 });
+      geometry.push(
+        await article.evaluate((el) => {
+          const heading = getComputedStyle(el.querySelector("h2"));
+          return [
+            el.parentElement.clientWidth,
+            getComputedStyle(el.querySelector(".folioTitle")).marginTop,
+            heading.marginTop,
+            heading.marginBottom,
+            el.querySelector(".mat").getBoundingClientRect().top -
+              el.getBoundingClientRect().top,
+          ];
+        }),
+      );
+    }
+    console.log("Phone spacing", design, geometry);
+    assert.equal(geometry[0][0], 375);
+    if (JSON.stringify(geometry[0]) !== JSON.stringify(geometry[1]))
+      differences.push(design);
+    await page.setViewportSize({ width: 1440, height: 860 });
+    await hit("Desktop width");
     await hit("Site");
   };
 
@@ -325,6 +350,42 @@ try {
     await page.locator(".folio").getAttribute("data-design"),
     "Quiet Wall",
   );
+  await hit("View draft");
+  await hit("Inspect");
+  const profile = page.getByText("Profile and pages", { exact: true });
+  await profile.click();
+  const name = page.getByLabel("Display name", { exact: true });
+  const biography = page.getByRole("textbox", {
+    name: "Biography",
+    exact: true,
+  });
+  await name.fill("Unsubmitted name");
+  await biography.fill("Unsubmitted biography");
+  for (const choice of ["Reject", "Accept draft"]) {
+    await page.getByLabel("Typography").selectOption("Sans");
+    await see("Typography → Sans");
+    await hit(choice);
+    const accepted = choice === "Accept draft";
+    await see(accepted ? "Saved to draft · r7" : "Discarded");
+    await see(accepted ? "Draft r7" : "Draft r6");
+    await profile.click();
+    assert.equal(
+      await page.getByLabel("Typography").inputValue(),
+      accepted ? "Sans" : "Inherited",
+    );
+    assert.equal(
+      await page.locator(".mast strong").textContent(),
+      "June North",
+    );
+    assert.equal(await page.locator(".folio .bio").count(), 0);
+    assert.equal(await name.inputValue(), "Unsubmitted name");
+    assert.equal(await biography.inputValue(), "Unsubmitted biography");
+  }
+  await hit("Review profile");
+  await see("Unsubmitted biography");
+  await hit("Reject");
+  await see("Discarded");
+  assert.deepEqual(differences, []);
   console.log("All three layouts, publication and draft recovery passed");
   assert.deepEqual(errors, []);
   console.log("Workspace handoff and draft persistence passed");

@@ -362,7 +362,10 @@ body:has(.canvas) {
     aspect-ratio: 0.83;
   }
   .folioTitle {
-    margin-top: 2rem;
+    margin-top: 1.4rem;
+  }
+  .folio h2 {
+    margin: 0.8rem 0;
   }
 }
 @media (max-width: 760px) {
@@ -413,12 +416,6 @@ body:has(.canvas) {
   .stage {
     border-bottom: 1px solid #a9b4ad;
     box-shadow: inset 0 -3px 0 #103b3215;
-  }
-  .folioTitle {
-    margin-top: 1.4rem;
-  }
-  .folio h2 {
-    margin: 0.8rem 0;
   }
   .stagebar {
     padding: 0.35rem 0;

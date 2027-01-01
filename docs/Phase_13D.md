@@ -29,3 +29,11 @@ No document overflow was detected across seven destinations and three portfolio 
 The captures show the portfolio within its preview width. Scroll Afterlight horizontally to see the following works.
 
 Additional regressions passed for Print Lab, guest isolation, owner denial, handoff privacy, session replay, two-tab withdrawal and sign-out. A local first-canvas sample reported 112 ms and 87,025 received bytes. This single loopback run is not a production benchmark.
+
+## PR 11 · Correction 1
+
+Reproduced both findings on 9db781d. Rejecting a typography proposal remounted the form with June North instead of the unsent name. The editor now holds edited profile fields separately in memory, with a discard option. Reject left r6 intact and accepting Sans produced r7 without changing saved profile text. Both kept the unsaved fields available for a separate proposal. Refresh ends the unsaved session as indicated in the inspector.
+
+At browser widths 1440 and 500, the same 375px portfolio shifted the first artwork by 35.20 CSS pixels due to viewport-specific margins. Spacing now follows the portfolio container. Title and heading margins and artwork offsets matched in all three layouts after correction. The first retest timed out locating the populated textarea by exact label. Querying the textbox by its accessible name resolved that test issue.
+
+Local reruns passed review gates, typecheck, build, 21/21 production tests including releases, connected Chromium journey and foundation suite including two-tab withdrawal, sign-out and replay rejection. Physical devices remain untested.
