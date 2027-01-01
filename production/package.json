@@ -11,7 +11,8 @@
     "build": "next build --webpack",
     "check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "migrate": "tsx src/migrate.ts"
+    "migrate": "tsx src/migrate.ts",
+    "issue": "tsx src/local.ts"
   },
   "dependencies": {
     "next": "^16.5.3",
