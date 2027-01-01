@@ -1,5 +1,7 @@
 # Project status
 
+[13B onboarding](docs/Phase_13B.md) · [13A Print Lab](docs/Phase_13A.md) merged. Synthetic local workspaces only.
+
 [12D connected workspace](docs/Phase_12D.md) · 12A, 12B and 12C merged. Synthetic data only. Technical review required before merge.
 
 [12C portfolio persistence](docs/Phase_12C.md) · 12B merged. Editor connection pending.

@@ -1,0 +1,37 @@
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: 96vh;
+  gap: 7vw;
+  overflow-wrap: anywhere;
+}
+.entry > * {
+  min-width: 0;
+}
+.entry header {
+  padding-top: 2rem;
+}
+.entry aside {
+  display: grid;
+  gap: 1rem;
+  transform: rotate(2deg);
+  padding: 1.6rem;
+  box-shadow: 0 16px 30px #2a201528;
+  background: white;
+}
+.entry img {
+  width: 100%;
+  height: auto;
+}
+.entry .open {
+  margin-right: 0.8rem;
+}
+@media (max-width: 740px) {
+  .entry {
+    grid-template-columns: 1fr;
+  }
+  .entry aside {
+    transform: none;
+  }
+}

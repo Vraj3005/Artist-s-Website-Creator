@@ -1,3 +1,4 @@
+import { studies, addPrint } from "./studies";
 import { z } from "zod";
 import { id } from "./domain";
 const title = z.string().trim().min(1).max(120);
@@ -64,7 +65,14 @@ export const documentModel = z
   });
 export type Portfolio = z.infer<typeof documentModel>;
 export const command = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("start"), name: title }),
+  z.strictObject({
+    type: z.literal("start"),
+    setupVersion: z.number().int().positive().optional(),
+    name: title,
+    bio: text.optional(),
+    style: style.optional(),
+    sample: z.boolean().optional(),
+  }),
   z.strictObject({ type: z.literal("profile"), name: title, bio: text }),
   z.strictObject({ type: z.literal("style"), style }),
   z.strictObject({ type: z.literal("add"), asset, meta }),
@@ -113,12 +121,26 @@ export function createPage(title: string) {
 export function prepare(previous: Portfolio | null, cmd: Command): Portfolio {
   if (cmd.type === "start") {
     if (previous) throw new Conflict();
-    return documentModel.parse({
-      profile: { name: cmd.name, bio: "", style: "paper" },
+    let initial = documentModel.parse({
+      profile: {
+        name: cmd.name,
+        bio: cmd.bio ?? "",
+        style: cmd.style ?? "paper",
+      },
       pages: [createPage("Home")],
       art: [],
       groups: [],
     });
+    if (cmd.sample)
+      for (const work of studies) {
+        initial = prepare(initial, addPrint(work));
+        initial = prepare(initial, {
+          type: "place",
+          art: initial.art.at(-1)!.id,
+          section: initial.pages[0].sections[0].id,
+        });
+      }
+    return initial;
   }
   const m = structuredClone(requireItem(previous ?? undefined));
   switch (cmd.type) {
