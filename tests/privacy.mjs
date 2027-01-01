@@ -123,3 +123,79 @@ test("unsaved owner draft is exportable after another tab unpublishes", async (t
   assert.equal((await state(q)).d.pages.length, 4);
   assert.equal((await state(q)).live, null);
 });
+
+for (const op of ["withdraw", "unpublish"])
+  test("first paint after delayed media startup: " + op, async (t) => {
+    const ctx = await b.newContext();
+    t.after(() => ctx.close());
+    const owner = await open(ctx, op === "withdraw" ? "Work" : "Review");
+    if (op === "withdraw") await click(owner, "mark:10");
+    else await click(owner, "unpublish");
+    const visitor = await ctx.newPage();
+    visitor.setDefaultTimeout(7000);
+    await visitor.addInitScript(() => {
+      // Hold the real IndexedDB open result until the other tab has committed.
+      const open = indexedDB.open.bind(indexedDB);
+      indexedDB.open = (...args) => {
+        const req = open(...args);
+        req.addEventListener("success", (event) => {
+          event.stopImmediatePropagation();
+          window.resumeMedia = () => req.onsuccess(event);
+        });
+        return req;
+      };
+      window.painted = [];
+      new MutationObserver((records) => {
+        for (const r of records)
+          for (const node of r.addedNodes)
+            if (node.nodeType === 1)
+              for (const img of [node, ...node.querySelectorAll("img")])
+                if (img.matches("article img")) window.painted.push(img.src);
+      }).observe(document, { subtree: true, childList: true });
+    });
+    await visitor.goto(root + "apps/product/#Visitor", { waitUntil: "commit" });
+    await visitor.waitForFunction(() => !!window.resumeMedia);
+    await click(owner, op === "withdraw" ? "batchPrivate" : "takeDown");
+    await visitor.evaluate(() => window.resumeMedia());
+    await visitor.waitForSelector("main");
+    const seen = await visitor.evaluate(() => window.painted);
+    if (op === "withdraw") {
+      assert(!seen.some((src) => src.includes("M11.")));
+      assert.equal(await visitor.locator('[data-act="inquire:10"]').count(), 0);
+    } else {
+      assert.deepEqual(seen, []);
+      assert.equal(await visitor.locator("article.portfolio").count(), 0);
+    }
+  });
+test("focused About copy remains recoverable only for the current owner", async (t) => {
+  const ctx = await b.newContext();
+  t.after(() => ctx.close());
+  const owner = await open(ctx, "Review");
+  const editor = await open(ctx, "Site");
+  await click(editor, "page:2");
+  const text = "Unfinished — Côte & 山";
+  const field = editor.locator('[data-edit="0"]');
+  await field.fill(text);
+  assert(await field.evaluate((el) => el === document.activeElement));
+  await click(owner, "unpublish");
+  await click(owner, "takeDown");
+  await editor.waitForSelector("[data-act=reload]");
+  assert.equal(await editor.locator("[data-act=export]").count(), 1);
+  await editor.evaluate(() => {
+    const create = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (blob) => {
+      window.localCopy = blob.text();
+      return create(blob);
+    };
+  });
+  await click(editor, "export");
+  const recovered = JSON.parse(await editor.evaluate(() => window.localCopy));
+  assert.equal(recovered.d.pages[2].items[0].text, text);
+  assert.notEqual((await state(owner)).d.pages[2].items[0].text, text);
+  assert.equal((await state(owner)).live, null);
+  await owner.goto(root + "apps/product/#Account");
+  await click(owner, "logout");
+  await editor.waitForSelector("[data-act=export]", { state: "detached" });
+  assert.equal((await state(editor)).auth, false);
+  assert.equal((await state(editor)).live, null);
+});

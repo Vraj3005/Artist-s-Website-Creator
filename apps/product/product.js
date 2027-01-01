@@ -148,6 +148,28 @@ function initial() {
     online: true,
   };
 }
+const storage = new Map(),
+  database = await new Promise((resolve) => {
+    let q = indexedDB.open("sedani-media11c", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("files");
+    q.onsuccess = () => resolve(q.result);
+    q.onerror = () => resolve(null);
+  });
+async function hydrate() {
+  if (!database) return;
+  await new Promise((resolve) => {
+    let req = database.transaction("files").objectStore("files").openCursor();
+    req.onsuccess = () => {
+      let c = req.result;
+      if (!c) return resolve();
+      if (!storage.has(c.key)) storage.set(c.key, URL.createObjectURL(c.value));
+      c.continue();
+    };
+    req.onerror = resolve;
+  });
+}
+await hydrate();
+// Read authority after the last startup await, before the first render.
 let s = JSON.parse(localStorage.getItem(key) || "null") || initial(),
   d = s.d,
   p = 0,
@@ -184,27 +206,7 @@ let s = JSON.parse(localStorage.getItem(key) || "null") || initial(),
   thread = -1,
   drag,
   attempt = 0;
-const storage = new Map(),
-  database = await new Promise((resolve) => {
-    let q = indexedDB.open("sedani-media11c", 1);
-    q.onupgradeneeded = () => q.result.createObjectStore("files");
-    q.onsuccess = () => resolve(q.result);
-    q.onerror = () => resolve(null);
-  });
-async function hydrate() {
-  if (!database) return;
-  await new Promise((resolve) => {
-    let req = database.transaction("files").objectStore("files").openCursor();
-    req.onsuccess = () => {
-      let c = req.result;
-      if (!c) return resolve();
-      if (!storage.has(c.key)) storage.set(c.key, URL.createObjectURL(c.value));
-      c.continue();
-    };
-    req.onerror = resolve;
-  });
-}
-await hydrate();
+
 const src = (x) => (x?.src?.startsWith("blob:") ? storage.get(x.src) : x?.src);
 const mark = '<img class="mark" src="../../packages/icons/mark.svg" alt="">',
   brand = '<a class="brand" href="#Home">' + mark + "Sedani</a>";
@@ -297,22 +299,39 @@ function invalidateSession() {
   dlg.replaceChildren();
   toast("");
 }
+function canRecover() {
+  try {
+    const current = JSON.parse(localStorage.getItem(key));
+    return Boolean(
+      s.owner && s.auth && current?.auth && current.owner && !current.deleted,
+    );
+  } catch {
+    return false;
+  }
+}
 onstorage = (e) => {
   if (e.storageArea !== localStorage || (e.key !== key && e.key !== null))
     return;
+  exportAllowed = (!stale || exportAllowed) && canRecover();
   stale = true;
-  exportAllowed = false;
-  try {
-    const current = JSON.parse(localStorage.getItem(key));
-    exportAllowed = !!(
-      s.owner &&
-      s.auth &&
-      current?.auth &&
-      current.owner &&
-      !current.deleted
-    );
-  } catch {
-    /* No readable authority. Hide the old session. */
+  // Preserve inline work in memory only. Never commit over another tab.
+  if (exportAllowed && route === "Site") {
+    for (const field of root.querySelectorAll(
+      '[contenteditable="true"][data-edit]',
+    )) {
+      const index = Number(field.dataset.edit);
+      const target = d.pages[p]?.items[index];
+      if (
+        target?.type === "Text" &&
+        !target.lock &&
+        field.innerText !== target.text
+      ) {
+        d = structuredClone(d);
+        d.pages[p].items[index].text = field.innerText;
+        s.d = d;
+        saved = false;
+      }
+    }
   }
   invalidateSession();
   render();
@@ -1955,7 +1974,8 @@ function action(a) {
     n = +v;
   if (stale) {
     if (k === "reload") return location.reload();
-    if (k === "export" && exportAllowed && !saved) return download(s);
+    if (k === "export" && exportAllowed && !saved && canRecover())
+      return download({ d });
     return;
   }
   if (pendingSecurity) {
@@ -2702,6 +2722,7 @@ document.onkeydown = (e) => {
 document.addEventListener("focusout", (e) => {
   let j = e.target.dataset.edit;
   if (
+    !stale &&
     j != null &&
     e.target.isConnected &&
     item() &&
