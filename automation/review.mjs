@@ -17,8 +17,8 @@ export function inspect(db, policy, event, pr) {
       (policy.phase === "11D"
         ? "phase-11d-artist-templates"
         : "phase-11c-product-experience") ||
-    pr.base !==
-      (policy.phase === "11D" ? "phase-11c-product-experience" : "main") ||
+    pr.base !== "main" ||
+    (policy.phase === "11D" && pr.number !== 2) ||
     event.authorId !== policy.reviewer ||
     event.appId !== policy.app ||
     !event.id ||

@@ -125,16 +125,23 @@ export function layout(m, k) {
   if (!Number.isInteger(k) || !studies[k]) throw Error("Unknown edition");
   m.theme = k;
 }
+// Legacy documents predate override flags. Explicit flags always win.
+export function overrides(m) {
+  return {
+    ownPalette:
+      m.ownPalette ??
+      (!["#fffdf8", "#20211f"].includes(m.bg) ||
+        !["#191913", "#171715", "#fffdf8"].includes(m.fg)),
+    ownFont: m.ownFont ?? m.font !== "News",
+  };
+}
 export function style(m) {
   const [, , , , , bg, fg, font] = studies[m.theme];
+  const { ownPalette, ownFont } = overrides(m);
   return {
     ...m,
-    ...(m.ownPalette ||
-    !["#fffdf8", "#20211f"].includes(m.bg) ||
-    !["#191913", "#171715", "#fffdf8"].includes(m.fg)
-      ? {}
-      : { bg, fg }),
-    font: m.typeLock || m.ownFont || m.font !== "News" ? m.font : font,
+    ...(ownPalette ? {} : { bg, fg }),
+    font: m.typeLock || ownFont ? m.font : font,
   };
 }
 export function sample(m, k) {
@@ -155,40 +162,60 @@ export function sample(m, k) {
   ];
   m.pages[0].items[0].art = 0;
   m.pages[0].items[1].group = 0;
-  m.art = m.art
-    .slice(0, 5)
-    .map((a, n) => ({
-      n,
-      src: "plates/" + k + "-" + n + ".webp",
-      visibility: "public",
-      alt:
-        [
-          "Layered hills and a circular sun",
-          "A smiling flower on coloured paper",
-          "Twilight over layered ridges",
-          "Figure in a pleated dress",
-          "A person at a striped arch",
-          "Pencil study of a bird",
-          "Repeated slashes and discs",
-          "Stacked concrete volumes",
-          "Twisted metallic rings",
-          "Radial cyan and violet strokes",
-          "A chain of metallic ellipses",
-          "A table beside an arched opening",
-        ][k] +
-        ", variation " +
-        (n + 1),
-      credits: name,
-      year: 2026,
-      title: title + " " + String(n + 1).padStart(2, "0"),
-      medium,
-      description: desc,
-    }));
+  m.art = m.art.slice(0, 5).map((a, n) => ({
+    n,
+    src: "plates/" + k + "-" + n + ".webp",
+    visibility: "public",
+    alt:
+      [
+        "Layered hills and a circular sun",
+        "A smiling flower on coloured paper",
+        "Twilight over layered ridges",
+        "Figure in a pleated dress",
+        "A person at a striped arch",
+        "Pencil study of a bird",
+        "Repeated slashes and discs",
+        "Stacked concrete volumes",
+        "Twisted metallic rings",
+        "Radial cyan and violet strokes",
+        "A chain of metallic ellipses",
+        "A table beside an arched opening",
+      ][k] +
+      ", variation " +
+      (n + 1),
+    credits: name,
+    year: 2026,
+    title: title + " " + String(n + 1).padStart(2, "0"),
+    medium,
+    description: desc,
+  }));
   return m;
 }
 const num = (n) => String(n + 1).padStart(2, "0");
 const btn = (a, label, cl = "") =>
   `<button type="button" class="${cl}" data-turn="${a}">${label}</button>`;
+export function placedIds(m, allowed) {
+  return [
+    ...new Set(
+      m.pages
+        .flatMap((pg) =>
+          pg.items.flatMap((z) =>
+            z.type === "Image"
+              ? [z.art]
+              : z.type === "Gallery"
+                ? m.groups[z.group]?.ids || []
+                : [],
+          ),
+        )
+        .filter(allowed),
+    ),
+  ];
+}
+export function coverWorks(k, z, ids) {
+  // Paired covers show one companion. The board has six slots and the specimen is static.
+  const limit = z.lock ? 1 : ({ 1: 2, 3: 2, 5: 6, 6: 1 }[k] ?? Infinity);
+  return [z.art, ...ids.filter((i) => i !== z.art)].slice(0, limit);
+}
 export function reader(visible, src) {
   let sessions = new Map(),
     serial = 0;
@@ -204,21 +231,7 @@ export function reader(visible, src) {
     const k = m.theme,
       allowed = (n) => m.art[n] && (sample || visible(m.art[n])),
       group = (g) => (m.groups[g]?.ids || []).filter(allowed);
-    const ids = [
-      ...new Set(
-        m.pages
-          .flatMap((pg) =>
-            pg.items.flatMap((z) =>
-              z.type === "Image"
-                ? [z.art]
-                : z.type === "Gallery"
-                  ? group(z.group)
-                  : [],
-            ),
-          )
-          .filter(allowed),
-      ),
-    ];
+    const ids = placedIds(m, allowed);
     const placed = new Set(ids);
     const publicGroup = (g) => group(g).filter((n) => placed.has(n));
     const work = (n) => m.art[n],
@@ -249,16 +262,10 @@ export function reader(visible, src) {
         : "<p>No public works here yet.</p>";
     function feature(z) {
       if (!allowed(z.art)) return "<p>Work unavailable</p>";
-      let list = [z.art, ...ids.filter((n) => n !== z.art)],
+      const list = coverWorks(k, z, ids),
         n = c.anchor === z.id && list.includes(c.pick) ? c.pick : z.art,
         i = list.indexOf(n),
         a = work(n);
-      if (z.lock) {
-        list = [z.art];
-        n = z.art;
-        i = 0;
-        a = work(n);
-      }
       const name = h(m.name),
         label = h(a.title),
         count = num(i) + " / " + String(list.length).padStart(2, "0");

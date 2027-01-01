@@ -1,4 +1,13 @@
-import { reader, sample, studies, layout, style } from "./editions.js";
+import {
+  overrides,
+  placedIds,
+  coverWorks,
+  reader,
+  sample,
+  studies,
+  layout,
+  style,
+} from "./editions.js";
 import {
   btn as b,
   icon as ic,
@@ -424,11 +433,14 @@ function image(a, cl = "", privateOK = false) {
 }
 const page = () => d.pages[p],
   item = () => page()?.items[l];
-function uses(n, m = d) {
+function uses(n, m = d, ids = placedIds(m, (i) => visible(m.art[i]))) {
   return m.pages
     .flatMap((x) =>
       x.items.map((z, j) =>
-        (z.type === "Image" && z.art === n) ||
+        (z.type === "Image" &&
+          (z.art === n ||
+            (visible(m.art[z.art]) &&
+              coverWorks(m.theme, z, ids).includes(n)))) ||
         (z.type === "Gallery" && m.groups[z.group]?.ids.includes(n))
           ? x.title + " / " + z.type + " " + (j + 1)
           : "",
@@ -1085,6 +1097,7 @@ function say(text) {
           ];
       }
       if (t.includes("dark")) {
+        m.ownPalette = true;
         m.bg = "#1c2522";
         m.fg = "#fffdf8";
       }
@@ -1773,7 +1786,8 @@ function request() {
     return toast(
       "Blocked. Check owner, plan, privacy, saved status and pending work.",
     );
-  const used = d.art.filter((x) => uses(x.n).length);
+  const ids = placedIds(d, (i) => visible(d.art[i]));
+  const used = d.art.filter((x) => uses(x.n, d, ids).length);
   if (used.some((x) => !visible(x) || !x.alt || !src(x)))
     return toast("Remove restricted placements or correct metadata first.");
   review = {
@@ -2766,22 +2780,26 @@ function submit(a, v) {
   if (k === "styles") {
     if (d.typeLock && v.font !== style(d).font)
       return toast("Unlock typography first");
+    const defaults = style(d),
+      prior = overrides(d);
+    const ownPalette =
+      !v.resetStyle &&
+      (prior.ownPalette || v.bg !== defaults.bg || v.fg !== defaults.fg);
+    const ownFont =
+      !!v.lock ||
+      (!v.resetStyle && (prior.ownFont || v.font !== defaults.font));
     return edit("Shared style", (m) =>
       Object.assign(m, {
-        font: v.resetStyle && !v.lock ? "News" : v.font,
-        ownFont:
-          !!v.lock ||
-          (!v.resetStyle && (d.ownFont || v.font !== style(d).font)),
-        ownPalette:
-          !v.resetStyle &&
-          (d.ownPalette || v.bg !== style(d).bg || v.fg !== style(d).fg),
+        font: ownFont ? v.font : "News",
+        ownFont,
+        ownPalette,
         navStyle: v.navStyle,
         margin: +v.margin,
         density: +v.density || 0,
         speed: +v.speed,
         typeLock: !!v.lock,
-        fg: v.resetStyle ? "#191913" : v.fg,
-        bg: v.resetStyle ? "#fffdf8" : v.bg,
+        fg: ownPalette ? v.fg : "#191913",
+        bg: ownPalette ? v.bg : "#fffdf8",
         gap: +v.gap,
         footer: v.footer,
         name: v.name,
