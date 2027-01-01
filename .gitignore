@@ -5,3 +5,7 @@ node_modules/
 .cache/
 .DS_Store
 private/
+
+.next/
+*.tsbuildinfo
+next-env.d.ts

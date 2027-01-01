@@ -1,5 +1,7 @@
 # Sedani · Artist website studies
 
+[Production foundation and setup](docs/Phase_12A.md) · The code in production/ has its own manifest. Historical studies below remain separate.
+
 **[Phase 11E · Connected study](docs/Sedani_Phase_11E_Master.md)** · Node 24 on Linux. Run `npm ci`, `npm run build`, `npm test`, `npm run editions`, then `npm run experience`. Run `npm run study` and open the root on port 8037 in a clean profile. Only use synthetic files. Reset via the studio menu. Clear site data to remove uploads.
 
 **[Phase 11D · Artist editions](docs/Sedani_Phase_11D_Master.md)** — npm ci, npm run build, npm test, npm run editions. Run node serve.mjs 8035 editions and open the root on that port. See tests/plates.mjs for the original synthetic assets.
