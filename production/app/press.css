@@ -148,7 +148,7 @@
 .press .hero a:hover img {
   transform: perspective(1000px) rotateY(-6deg);
 }
-.press .printing img {
+.press .hero:focus-within img {
   animation: feed 0.7s;
 }
 @keyframes feed {

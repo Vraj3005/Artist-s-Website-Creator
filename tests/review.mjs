@@ -132,7 +132,14 @@ for (const phase of ["12A", "12B", "12C", "12D", "13A", "13B", "13C", "13D"]) {
     p.headSha = pr.sha = "4".repeat(40);
     assert.equal(check("FIX"), "hold");
     assert.equal(run({ number: p.pr }, "READY"), "hold");
-    assert.equal(check(terminal), terminal === "READY" ? "preflight" : "owner");
+    assert.equal(
+      check(terminal),
+      terminal === "READY"
+        ? phase.startsWith("13")
+          ? "approval"
+          : "preflight"
+        : "owner",
+    );
     assert.equal(check(terminal), "hold");
   }
 }
@@ -152,7 +159,30 @@ for (const newline of ["\n", "\r\n"]) {
         "Standing merge authorized for Phase " + p.phase,
       ].join(newline),
     });
+  const phaseLine = "Standing merge authorized for Phase " + p.phase;
+  const other = "Standing merge authorized for Phase 13B";
+  for (const extra of [
+    [],
+    ["wrong"],
+    ["example", phaseLine],
+    [phaseLine, phaseLine],
+    [phaseLine, other],
+  ]) {
+    assert.equal(
+      run({
+        number: p.pr,
+        body: ["[SEDANI-REVIEW] " + pr.sha, "READY", marker, ...extra].join(
+          newline,
+        ),
+      }),
+      "hold",
+    );
+  }
   for (const bad of [
+    [marker, other],
+    [marker, phaseLine],
+    ["example", marker],
+    [marker, "example"],
     [],
     [marker, marker],
     [marker + " "],
@@ -162,6 +192,13 @@ for (const newline of ["\n", "\r\n"]) {
     [marker, "Reviewed base: bad"],
   ])
     assert.equal(ready(...bad), "hold");
+  assert.equal(ready(marker), "approval");
+  p.phase = "12D";
+  pr.branch = "phase-12d";
+  db = new DatabaseSync(":memory:");
+  assert.equal(ready("example", marker), "hold");
   assert.equal(ready(marker), "preflight");
+  p.phase = "13D";
+  pr.branch = "phase-13d";
   assert.equal(ready(marker), "hold");
 }

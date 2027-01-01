@@ -1,6 +1,20 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { editions } from "./editions";
+export function Start({ children }: { children: string }) {
+  return (
+    <a
+      className="ink"
+      href="/access?new=1"
+      onClick={(e) => {
+        e.preventDefault();
+        start(sessionStorageBrief());
+      }}
+    >
+      {children}
+    </a>
+  );
+}
 function start(brief: string, id?: number) {
   try {
     sessionStorage.setItem("press", JSON.stringify({ brief, id }));
@@ -20,7 +34,7 @@ export function Press() {
     return () => menu?.removeEventListener("click", close);
   }, []);
   const [brief, set] = useState("");
-  const [printing, run] = useState(false);
+
   return (
     <div className="hero">
       <div>
@@ -40,15 +54,8 @@ export function Press() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (printing) return;
-            run(true);
-            setTimeout(
-              () => {
-                run(false);
-                start(brief);
-              },
-              matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 720,
-            );
+
+            start(sessionStorageBrief());
           }}
         >
           <input
@@ -58,12 +65,10 @@ export function Press() {
             maxLength={320}
             onChange={(e) => set(e.target.value)}
           />
-          <button aria-label="Start with this brief">
-            {printing ? "…" : "→"}
-          </button>
+          <button aria-label="Start with this brief">→</button>
         </form>
       </div>
-      <a href="#editions" className={printing ? "printing" : ""}>
+      <a href="#editions">
         <img
           fetchPriority="high"
           src="/press/02d.webp"

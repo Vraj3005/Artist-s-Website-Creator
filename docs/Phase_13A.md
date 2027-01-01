@@ -10,4 +10,8 @@ Local PostgreSQL, 19 production tests, type check, optimized build, access and c
 
 ## Reviewer questions
 
-Please check that the route change retains local access safeguards and the new gate holds incomplete authorization. Can this exact head enter the standing merge workflow for Phase 13A? If authorized, include the exact reviewed base line and the separate line “Standing merge authorized for Phase 13A” after READY. No authorization is inferred from silence.
+Please confirm both corrections satisfy the review. Phase 13 has no standing merge authority. READY is for approval only. No merge will run.
+
+## Round one
+
+Reproduced both issues before the fixes. A conflicting phase followed by the correct example reached preflight. Starting B in the header retained A and reference 0. Phase 13 cannot enter preflight even with matching markers. Exact, unique base and phase markers must be in positions three and four for the offline approval route. Phase 12 retains base-only authorization. All creation controls snapshot the brief immediately. Removed delayed writes. Expanded tests include normal motion, blank reset, LF and CRLF, duplicates and conflicts. Repeated local review tests, typecheck, 19 database/domain checks, production build, foundation and landing browser journeys. No live authentication or integration changes.

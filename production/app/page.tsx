@@ -1,4 +1,4 @@
-import { Press, Examples } from "./press";
+import { Start, Press, Examples } from "./press";
 import "./press.css";
 export const metadata = { title: "Sedani — The portfolio print lab" };
 export default function Landing() {
@@ -15,9 +15,7 @@ export default function Landing() {
           <a href="#faq">FAQ</a>
         </nav>
         <a href="/access">Sign in</a>
-        <a className="ink" href="/access?new=1">
-          Start creating ↗
-        </a>
+        <Start>Start creating ↗</Start>
         <details className="mobileMenu">
           <summary>Menu</summary>
           <nav>
@@ -78,9 +76,7 @@ export default function Landing() {
         <a className="word" href="#">
           ✺ sedani
         </a>
-        <a href="/access?new=1" className="ink">
-          Start a portfolio ↗
-        </a>
+        <Start>Start a portfolio ↗</Start>
         <small>© Sedani Digital · Development edition</small>
       </footer>
     </main>

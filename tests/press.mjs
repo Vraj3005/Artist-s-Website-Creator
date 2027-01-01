@@ -57,6 +57,33 @@ try {
     "A painter's journal",
   );
   assert.deepEqual(errors, []);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [cta, brief, id] of [
+    ["Quiet Wall", "A", 0],
+    ["Start creating", "B"],
+    ["Start a portfolio", ""],
+    ["Start with this brief", "C"],
+  ]) {
+    await page.goto(url);
+    await page.getByLabel("Describe your portfolio").fill(brief);
+    if (id === 0) {
+      await page.getByText("Quiet Wall", { exact: false }).first().click();
+      await page
+        .getByText("Start with this reference", { exact: false })
+        .click();
+    } else
+      await page
+        .getByRole(cta === "Start with this brief" ? "button" : "link", {
+          name: cta,
+        })
+        .click();
+    await page.waitForURL("**/access?new=1");
+    assert.deepEqual(
+      await page.evaluate(() => JSON.parse(sessionStorage.press)),
+      id === 0 ? { brief, id } : { brief },
+    );
+  }
   console.log("Print Lab passed");
 } finally {
   await browser.close();

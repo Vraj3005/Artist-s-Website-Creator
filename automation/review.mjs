@@ -18,7 +18,16 @@ function reviewedBase(body, sha) {
     .split(/\r?\n/)
     .slice(2)
     .filter((line) => /^\s*reviewed\s+base/i.test(line));
-  return markers.length === 1 && markers[0] === "Reviewed base " + sha;
+  return (
+    markers.length === 1 && body.split(/\r?\n/)[2] === "Reviewed base " + sha
+  );
+}
+function phaseMarker(body, phase) {
+  const lines = body.split(/\r?\n/);
+  return (
+    lines[3] === "Standing merge authorized for Phase " + phase &&
+    lines.filter((line) => /^\s*standing\s+merge/i.test(line)).length === 1
+  );
 }
 export function inspect(db, policy, event, pr) {
   const repo = "Vraj3005/Artist-s-Website-Creator";
@@ -70,9 +79,7 @@ export function inspect(db, policy, event, pr) {
       m[2] === "READY" &&
       (!reviewedBase(event.body, pr.baseSha) ||
         (policy.phase.startsWith("13") &&
-          !event.body
-            .split(/\r?\n/)
-            .includes("Standing merge authorized for Phase " + policy.phase)))
+          !phaseMarker(event.body, policy.phase)))
     )
       return "hold";
     const ok = db
@@ -82,7 +89,7 @@ export function inspect(db, policy, event, pr) {
       ? {
           FIX: "triage",
           DECISION: "owner",
-          READY: /^(12|13)/.test(policy.phase ?? "") ? "preflight" : "approval",
+          READY: /^12/.test(policy.phase ?? "") ? "preflight" : "approval",
         }[m[2]]
       : "ignore";
   } finally {
