@@ -1,0 +1,76 @@
+First correction run
+
+> build
+> node build.mjs
+
+✔ Quiet Wall selector and replacement list agree (6439.518293ms)
+✔ Footer edit respects inherited palette and type (3065.993603ms)
+✔ Footer edit respects explicit palette and locked font (2993.097735ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12714.032179
+132 directed transitions and returns, 276 Apply and 276 Cancel checks
+3 scripted studio proposals, paired chat choice and visitor restrictions passed
+Comparison, customization, 36 narrow empty / extreme image and long content checks passed
+
+> test
+> node tests/review.mjs && node tests/privacy.mjs && node tests/product.mjs && node tests/run.mjs
+
+14 offline review assertions passed
+5 stacked PR assertions passed
+✔ visitor loses stale release before reload: withdraw (4720.910568ms)
+✔ visitor loses stale release before reload: unpublish (4030.237052ms)
+✔ interrupted revoke requires retry then survives reload (3709.683624ms)
+✔ interrupted logout requires retry then survives reload (3738.591183ms)
+✔ interrupted end requires retry then survives reload (3683.045723ms)
+✔ unsaved owner draft is exportable after another tab unpublishes (3543.38563ms)
+✔ first paint after delayed media startup: withdraw (3080.48535ms)
+✔ first paint after delayed media startup: unpublish (2939.324006ms)
+✔ focused About copy remains recoverable only for the current owner (3599.37191ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33164.150909
+{"ov":[],"errors":[],"flows":["Mobile consent, onboard, multi-turn draft, release","Image intake, duplicate, reload, collection","Page, section, duplication, lock and history","Template switch and restore","DNS recovery","WhatsApp correction, expiry, activation failure, receipt, replay and revoke","Visitor to Inbox with failed reply and retry","Withdrawal survives release restore","Scoped read and revoke","Viewer denial and unsaved recovery","Support handoff","Low data and payment recovery","Interrupted assistant and retry","Independent tab stale draft and reload","Independent browser context"],"axe":[],"perf":[[141.90000000037253,1530806],[123.39999999850988,1530806]]}
+157 [] [] [
+  { k: 'A', ready: 290.80000000074506, bytes: 1200510 },
+  { k: 'B', ready: 176.80000000074506, bytes: 1158164 },
+  { k: 'C', ready: 148.90000000037253, bytes: 1189172 }
+] [
+  'Theme independence and persistence',
+  'Keyboard proposal, apply, undo, redo, typography lock',
+  'Favorite, compare, Escape',
+  'Remote correction, expiry denial, approval, replay denial, unlink',
+  'Read grant and revoke',
+  'Viewer denied edit and release review',
+  'Home handoff, cancellation, interruption, retry, rejection',
+  'Revision invalidation and owner device revocation',
+  'Batch metadata duplicate and unsupported type',
+  'Landscape long title, command shortcut, Escape'
+] []
+Passed
+0 []
+1 []
+2 []
+3 []
+4 []
+5 []
+6 []
+7 []
+8 []
+9 []
+10 []
+11 []
+done
+After base change
+14 offline review assertions passed
+5 Phase 11D PR assertions passed

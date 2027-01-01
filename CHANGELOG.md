@@ -1,5 +1,9 @@
 # Change record
 
+## 11D · Artist editions
+
+Twelve portfolio readers, integrated draft and chat controls, sample artwork, main-target review policy, preservation and responsive browser tests.
+
 ## 11C · product experience
 Connected the provisional canvas, contextual editing, local media and revision states, scripted channels, inquiries, account and staff samples. Added browser journeys and an inactive review gate.
 

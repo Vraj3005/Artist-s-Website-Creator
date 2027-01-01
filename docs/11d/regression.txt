@@ -1,0 +1,61 @@
+
+> build
+> node build.mjs
+
+
+> test
+> node tests/review.mjs && node tests/privacy.mjs && node tests/product.mjs && node tests/run.mjs
+
+14 offline review assertions passed
+5 stacked PR assertions passed
+✔ visitor loses stale release before reload: withdraw (4388.024586ms)
+✔ visitor loses stale release before reload: unpublish (3877.792523ms)
+✔ interrupted revoke requires retry then survives reload (4024.987972ms)
+✔ interrupted logout requires retry then survives reload (4063.474609ms)
+✔ interrupted end requires retry then survives reload (4109.897175ms)
+✔ unsaved owner draft is exportable after another tab unpublishes (3589.596534ms)
+✔ first paint after delayed media startup: withdraw (2918.471034ms)
+✔ first paint after delayed media startup: unpublish (2692.443558ms)
+✔ focused About copy remains recoverable only for the current owner (3159.130645ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32904.50045
+{"ov":[],"errors":[],"flows":["Mobile consent, onboard, multi-turn draft, release","Image intake, duplicate, reload, collection","Page, section, duplication, lock and history","Template switch and restore","DNS recovery","WhatsApp correction, expiry, activation failure, receipt, replay and revoke","Visitor to Inbox with failed reply and retry","Withdrawal survives release restore","Scoped read and revoke","Viewer denial and unsaved recovery","Support handoff","Low data and payment recovery","Interrupted assistant and retry","Independent tab stale draft and reload","Independent browser context"],"axe":[],"perf":[[110.5,1530068],[104.59999999962747,1530068]]}
+157 [] [] [
+  { k: 'A', ready: 116.40000000037253, bytes: 1200510 },
+  { k: 'B', ready: 92.59999999962747, bytes: 1158164 },
+  { k: 'C', ready: 81.70000000111759, bytes: 1189172 }
+] [
+  'Theme independence and persistence',
+  'Keyboard proposal, apply, undo, redo, typography lock',
+  'Favorite, compare, Escape',
+  'Remote correction, expiry denial, approval, replay denial, unlink',
+  'Read grant and revoke',
+  'Viewer denied edit and release review',
+  'Home handoff, cancellation, interruption, retry, rejection',
+  'Revision invalidation and owner device revocation',
+  'Batch metadata duplicate and unsupported type',
+  'Landscape long title, command shortcut, Escape'
+] []
+132 directed transitions and returns, 276 Apply and 276 Cancel checks
+3 scripted studio proposals, paired chat choice and visitor restrictions passed
+Comparison, customization, 36 narrow empty / extreme image and long content checks passed
+passed
+0 []
+1 []
+2 []
+3 []
+4 []
+5 []
+6 []
+7 []
+8 []
+9 []
+10 []
+11 []
+shotsOK
