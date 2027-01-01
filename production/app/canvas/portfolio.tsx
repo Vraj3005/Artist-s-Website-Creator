@@ -36,7 +36,11 @@ export function PortfolioView({
 }) {
   const { profile, pages } = model;
   return (
-    <article className={"folio " + profile.style}>
+    <article
+      data-design={profile.design}
+      data-face={profile.face}
+      className={"folio " + profile.style}
+    >
       <div className="mast">
         <strong>{profile.name}</strong>
         <nav aria-label="Website pages">
@@ -54,7 +58,12 @@ export function PortfolioView({
           {p.sections.map((s) => (
             <div key={s.id}>
               <h2>{s.title}</h2>
-              <div className="hang">
+              <div
+                className="hang"
+                tabIndex={profile.design === "Afterlight" ? 0 : undefined}
+                role="group"
+                aria-label={s.title}
+              >
                 {s.placements.map((item) => {
                   const a = model.art.find((x) => x.id === item.art);
                   if (!a || denied.includes(item.art)) return null;

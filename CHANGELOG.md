@@ -1,5 +1,9 @@
 # Change record
 
+## 13 · Connected artist experience
+
+Print Lab carries a brief and reference through local entry to a resumable setup. The artist workspace connects original artwork, placement controls and reviewable commands. Three layouts share a draft, history and private test release workflow. Phase-specific review checks require explicit authorization.
+
 ## 12D · Connected workspace
 
 Added reviewable local edits, version recovery and separately confirmed test releases.

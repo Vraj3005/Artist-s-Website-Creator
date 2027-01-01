@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { designs } from "../../src/appearance";
 import { editions } from "../editions";
 import { send } from "../canvas/actions";
 import type { Preferences, setup } from "../../src/setup";
@@ -86,6 +87,7 @@ export default function Welcome({
                 setupVersion: saved.version,
                 name: p.name,
                 bio: p.bio,
+                design: designs[p.reference ?? 0] ?? designs[0],
                 sample: p.route === "Sample",
                 style: p.reference === 2 ? "night" : "paper",
               },
@@ -152,7 +154,8 @@ export default function Welcome({
             <h2>{plan.document.profile.name}</h2>
             <p>{plan.document.profile.bio}</p>
             <p>
-              Home · {plan.document.profile.style} ·{" "}
+              {plan.document.profile.design} · Home ·{" "}
+              {plan.document.profile.style} ·{" "}
               {plan.document.art.map((a) => a.title).join(", ") ||
                 "No artwork yet"}
               . Nothing goes public.
@@ -267,8 +270,9 @@ export default function Welcome({
                     </select>
                   </label>
                   <p>
-                    Reference only. Afterlight starts with a dark background.
-                    Your brief is a private note, not an AI prompt.
+                    Quiet Wall, Folio No. 1 and Afterlight are working layouts.
+                    Other references start with Quiet Wall. Your brief is a
+                    private note, not an AI prompt.
                   </p>
                 </>
               ) : (

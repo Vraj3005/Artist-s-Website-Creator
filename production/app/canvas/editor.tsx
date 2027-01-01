@@ -31,6 +31,16 @@ function summary(
   switch (op.type) {
     case "start":
       return "Start a private draft for " + op.name;
+    case "template":
+      return (
+        "All pages · " +
+        (base?.profile.design ?? "Original") +
+        " → " +
+        op.design +
+        ". Preserves palette, type overrides and placements."
+      );
+    case "font":
+      return "All pages · Typography → " + op.face;
     case "style":
       return "All pages · " + base?.profile.style + " → " + op.style;
     case "profile":
@@ -142,6 +152,13 @@ function ReviewDetails({
   return (
     <>
       <p>{summary(plan, old, released)}</p>
+      {(i.type === "publish" || i.type === "restore") && (
+        <p>
+          {plan.document.profile.design ?? "Original"} ·{" "}
+          {plan.document.profile.style} ·{" "}
+          {plan.document.profile.face ?? "Inherited"} type
+        </p>
+      )}
       {work && (
         <div className="workDetail">
           <Print {...work} />
@@ -385,6 +402,9 @@ export default function Editor({
         draft.profile.style === "night"
           ? "Use a light background"
           : "Make it darker",
+        "Use Quiet Wall",
+        "Use Folio No. 1",
+        "Use Afterlight",
         ...studies
           .filter((a) => !draft.art.some((x) => x.asset === a.asset))
           .map((a) => "Add " + a.title + " to Work"),
@@ -448,6 +468,7 @@ export default function Editor({
           studio={studio}
           move={move}
           inspect={inspect}
+          manual={manual}
           ask={ask}
           disabled={busy}
           notice={notice}

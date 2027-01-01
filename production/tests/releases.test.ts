@@ -215,3 +215,45 @@ test("failed withdrawal rolls back rights and can retry the reviewed change", as
   assert.equal(final.released?.art.length, 0);
   assert.deepEqual(final.withdrawn, [art]);
 });
+
+test("Reviewed layouts preserve manual styling, placement identity and rights across releases", async (t) => {
+  const { s, ask, apply, section, release } = await setup(t);
+  const art = (await apply(add)).art[0].id;
+  const p = await apply({ type: "place", section, art });
+  await apply({
+    type: "crop",
+    placement: p.pages[0].sections[0].placements[0].id,
+    x: 20,
+    y: 75,
+    fit: "cover",
+  });
+  await apply({ type: "collect", title: "Coast", works: [art] });
+  await apply({ type: "style", style: "night" });
+  const old = await apply({ type: "font", face: "Sans" });
+  const request = await release();
+  await decide(s, request.operation, "publish");
+  const skip = await ask({ text: "Use Afterlight" });
+  await decide(s, skip.operation, "reject");
+  assert.deepEqual((await workspace(s)).draft, old);
+  for (const design of [
+    "Quiet Wall",
+    "Folio No. 1",
+    "Afterlight",
+    "Quiet Wall",
+  ] as const) {
+    const plan = await ask({ text: "Use " + design });
+    assert.deepEqual(plan.document, {
+      ...old,
+      profile: { ...old.profile, design },
+    });
+    await decide(s, plan.operation, "accept");
+    const saved = await workspace(s);
+    assert.deepEqual(saved.draft, plan.document);
+    assert.equal(saved.live, 1);
+    assert.equal(saved.released?.profile.design, undefined);
+  }
+  await apply({ type: "withdraw", art });
+  await apply({ type: "template", design: "Afterlight" });
+  assert.equal((await workspace(s)).released?.art.length, 0);
+  assert.equal((await release()).document.art.length, 0);
+});

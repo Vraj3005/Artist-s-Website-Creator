@@ -535,3 +535,64 @@ body:has(.canvas) {
     padding: 0.45rem;
   }
 }
+.folio[data-design="Quiet Wall"] .hang {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9cqw;
+}
+.folio[data-design="Quiet Wall"] .hang > * {
+  width: min(100%, 540px);
+  justify-self: center;
+  text-align: center;
+}
+.folio[data-design="Quiet Wall"] .mat {
+  aspect-ratio: 5/6;
+}
+.folio[data-design="Folio No. 1"] {
+  font-family: system-ui;
+}
+.folio[data-design="Folio No. 1"] .mast {
+  flex-direction: column-reverse;
+  border-bottom: 4px solid;
+}
+.folio[data-design="Folio No. 1"] .mast strong {
+  font: 900 11cqw/0.94 system-ui;
+  letter-spacing: -0.075em;
+}
+.folio[data-design="Folio No. 1"] .hang {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.folio[data-design="Folio No. 1"] .hang > *:nth-child(even) {
+  margin-top: 9cqw;
+}
+.folio[data-design="Folio No. 1"] .mat {
+  aspect-ratio: 5/6;
+}
+.folio[data-design="Afterlight"] {
+  padding-inline: 3cqw;
+}
+.folio[data-design="Afterlight"] .mast strong {
+  font: 500 clamp(1rem, 2.8cqw, 2rem) monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.folio[data-design="Afterlight"] .hang {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  align-items: stretch;
+}
+.folio[data-design="Afterlight"] .hang > * {
+  flex: 0 0 78%;
+  scroll-snap-align: start;
+  align-content: start;
+}
+.folio[data-design="Afterlight"] .mat {
+  aspect-ratio: 1.1;
+  background: #8882;
+}
+.folio[data-face="Serif"] :is(.mast strong, h2, .hang, .bio) {
+  font-family: Newsreader, serif;
+}
+.folio[data-face="Sans"] :is(.mast strong, h2, .hang, .bio) {
+  font-family: system-ui;
+}

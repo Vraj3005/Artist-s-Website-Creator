@@ -243,6 +243,89 @@ try {
   await hit("Accept draft");
   await see("Saved to draft · r3");
   await compareSurface("cover", "50% 100%");
+  await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+  const inspectLayout = async (design) => {
+    await hit("Preview");
+    const article = page.locator(".folio");
+    assert.equal(await article.getAttribute("data-design"), design);
+    for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 860 });
+      await page.evaluate(() =>
+        Promise.all(
+          [...document.querySelectorAll(".folio img")].map((img) =>
+            img.decode(),
+          ),
+        ),
+      );
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        ),
+        0,
+      );
+      assert.ok(
+        await article.evaluate((el) =>
+          [...el.querySelectorAll(".mat img")].every(
+            (img) => Math.abs(img.height - img.parentElement.clientHeight) <= 1,
+          ),
+        ),
+      );
+      if ([390, 1440].includes(width)) {
+        const issues = await page.evaluate(async () =>
+          (await axe.run()).violations.map((v) => [v.id, v.nodes[0].target]),
+        );
+        console.log(design, width, issues);
+        assert.deepEqual(issues, []);
+      }
+      if (process.env.SHOTS && [390, 1440].includes(width))
+        await article.screenshot({
+          path: process.env.SHOTS + "/" + design.split(" ")[0] + width + ".jpg",
+        });
+    }
+    await hit("Site");
+  };
+
+  await inspectLayout("Afterlight");
+  await hit("Templates");
+  await hit("Preview Folio No. 1");
+  await hit("Show before");
+  await hit("Show proposed");
+  await hit("Accept draft");
+  await see("Saved to draft · r4");
+
+  await inspectLayout("Folio No. 1");
+  await hit("Home");
+  await page.locator("input[name=command]").fill("Use Quiet Wall");
+  await hit("Review instruction →");
+  await hit("Accept draft");
+  await see("Saved to draft · r5");
+
+  await inspectLayout("Quiet Wall");
+  await hit("Phone preview");
+  await hit("Review publication ↗");
+  await see("Quiet Wall · paper · Inherited type");
+  await hit("Confirm test publication");
+  await see("Test release 1 / r5");
+  await hit("Home");
+  await page.reload();
+  await hit("Continue editing ↗");
+  await hit("History");
+  await page.getByLabel("Earlier revision").fill("1");
+  await hit("Preview restoration");
+  await see("Afterlight · night · Inherited type");
+  await hit("Accept draft");
+  await see("Saved to draft · r6");
+  assert.equal(
+    await page.locator(".folio").getAttribute("data-design"),
+    "Afterlight",
+  );
+  assert.equal(await page.locator(".folio img").count(), 3);
+  await hit("View test release");
+  assert.equal(
+    await page.locator(".folio").getAttribute("data-design"),
+    "Quiet Wall",
+  );
+  console.log("All three layouts, publication and draft recovery passed");
   assert.deepEqual(errors, []);
   console.log("Workspace handoff and draft persistence passed");
 } finally {

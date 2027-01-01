@@ -168,12 +168,11 @@ export function Inspector({
             })
           }
         >
-          <strong>This placement only</strong>
+          <strong>
+            Placement only · {draft.art.find((a) => a.id === item.art)?.title}
+          </strong>
           <label>
             Image fit
-            <strong>
-              Placement only · {draft.art.find((a) => a.id === item.art)?.title}
-            </strong>
             <select name="fit" defaultValue={item.fit}>
               <option value="contain">Show original</option>
               <option value="cover">Fill frame</option>
@@ -209,6 +208,22 @@ export function Inspector({
       </button>
       <details>
         <summary>Profile and pages</summary>
+        <label>
+          Typography
+          <select
+            value={draft.profile.face ?? "Inherited"}
+            onChange={(e) =>
+              propose({
+                type: "font",
+                face: e.target.value as "Serif" | "Sans" | "Inherited",
+              })
+            }
+          >
+            {["Inherited", "Serif", "Sans"].map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </select>
+        </label>
         <form
           action={(f) =>
             propose({
