@@ -6,6 +6,11 @@ export default function SessionButton({ login = false }: { login?: boolean }) {
       name="action"
       value={login ? "login" : "logout"}
       onClick={() => {
+        if (!login) {
+          try {
+            sessionStorage.removeItem("press");
+          } catch {}
+        }
         if ("BroadcastChannel" in window) {
           const channel = new BroadcastChannel("sedani-studio");
           channel.postMessage("session");

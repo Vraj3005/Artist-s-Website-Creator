@@ -198,14 +198,24 @@ function ReviewDetails({
     </>
   );
 }
-export default function Editor({ initial, w }: { initial: Studio; w: string }) {
+export default function Editor({
+  initial,
+  w,
+  preferences,
+}: {
+  preferences: import("../../src/setup").Preferences | null;
+  initial: Studio;
+  w: string;
+}) {
   const [studio, setStudio] = useState(initial);
   const [plan, setPlan] = useState<Review | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [selection, select] = useState("");
   const [active, activate] = useState("");
-  const [tab, go] = useState<"Talk" | "Inspect" | "History">("Talk");
+  const [tab, go] = useState<"Talk" | "Inspect" | "History">(
+    preferences?.route === "Manual" ? "Inspect" : "Talk",
+  );
   const [before, toggle] = useState(false);
   const [live, showLive] = useState(false);
   const [phone, resize] = useState(false);
@@ -456,6 +466,12 @@ export default function Editor({ initial, w }: { initial: Studio; w: string }) {
                     </button>
                   ))}
                 </nav>
+                {tab === "Talk" && preferences?.brief && (
+                  <details>
+                    <summary>Creative brief</summary>
+                    {preferences.brief}
+                  </details>
+                )}
                 {tab === "Talk" && (
                   <>
                     <small>LOCAL SCRIPT · NO AI</small>

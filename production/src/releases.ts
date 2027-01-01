@@ -86,6 +86,13 @@ async function target(
 ): Promise<Candidate> {
   const m = state.base ? await load(c, w, state.base) : null;
   const intent = understand(request, m);
+  if (intent.type === "start" && intent.setupVersion !== undefined) {
+    const result = await c.query(
+      "select 1 from artist_setup where workspace=$1 and version=$2",
+      [w, intent.setupVersion],
+    );
+    if (!result.rowCount) throw new Conflict();
+  }
   if (intent.type === "publish") {
     if (!m) throw new Conflict();
     return { intent, document: audience(m, state.withdrawn) };

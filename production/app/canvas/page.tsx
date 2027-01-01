@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { workspace } from "../../src/releases";
 import { database, record } from "../../src/database";
 import { Denied } from "../../src/identity";
+import { setup } from "../../src/setup";
 import Editor from "./editor";
 import "./canvas.css";
 export default async function Canvas({
@@ -15,7 +16,13 @@ export default async function Canvas({
   if (!token || !w) redirect("/access");
   try {
     const state = await workspace({ db: database(), token, w });
-    return <Editor w={w} initial={state} />;
+    return (
+      <Editor
+        preferences={(await setup({ db: database(), token, w })).current}
+        w={w}
+        initial={state}
+      />
+    );
   } catch (e) {
     if (!(e instanceof Denied)) record("unavailable");
   }

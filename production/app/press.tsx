@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { begin } from "./actions";
 import { editions } from "./editions";
 export function Start({ children }: { children: string }) {
   return (
@@ -15,14 +16,22 @@ export function Start({ children }: { children: string }) {
     </a>
   );
 }
-function start(brief: string, id?: number) {
+let starting = false;
+async function start(brief: string, id?: number) {
+  if (starting) return;
+  starting = true;
   try {
-    sessionStorage.setItem("press", JSON.stringify({ brief, id }));
+    sessionStorage.removeItem("press");
+    const flow = await begin(brief, id);
+    if (flow) sessionStorage.setItem("press", flow);
+    location.assign("/access?new=1");
   } catch {
-    alert("Enable tab storage to carry your choices into setup.");
-    return;
+    alert(
+      "Cannot start setup. Check your connection and tab storage, then retry.",
+    );
+  } finally {
+    starting = false;
   }
-  location.assign("/access?new=1");
 }
 export function Press() {
   useEffect(() => {
