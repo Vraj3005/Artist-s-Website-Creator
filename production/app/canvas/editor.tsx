@@ -213,7 +213,9 @@ export default function Editor({
   const [room, changeRoom] = useState(
     view && rooms.includes(view) ? view : "Site",
   );
-  function move(next: string) {
+  const [mobileEntry, setMobileEntry] = useState(false);
+  function move(next: string, mobile = false) {
+    setMobileEntry(mobile);
     changeRoom(next);
     const url = new URL(location.href);
     url.searchParams.set("view", next);
@@ -236,7 +238,10 @@ export default function Editor({
   const [locked, lock] = useState(false);
   const [brief, setBrief] = useState("");
   const [last, setLast] = useState("");
-  const [retry, setRetry] = useState<Action | null>(null);
+  const [retry, setRetry] = useState<{
+    action: Action;
+    submitted?: string;
+  } | null>(null);
   const running = useRef(false);
   const channel = useRef<BroadcastChannel | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -274,7 +279,7 @@ export default function Editor({
   useEffect(() => {
     if (plan) heading.current?.focus();
   }, [plan]);
-  async function run(action: Action) {
+  async function run(action: Action, submitted?: string) {
     if (running.current) return;
     const withdrawing =
       action.kind === "decision" &&
@@ -316,29 +321,33 @@ export default function Editor({
         "text" in action.request.input
       ) {
         setLast(action.request.input.text);
-        setBrief("");
+        if (submitted !== undefined)
+          setBrief((value) => (value === submitted ? "" : value));
       } else setLast("");
     } catch {
       setNotice(
         "Could not confirm the result. Retry the same request or reload to check saved history.",
       );
-      setRetry(action);
+      setRetry({ action, submitted });
     } finally {
       setBusy(false);
       if (withdrawing) channel.current?.postMessage("refresh-required");
       running.current = false;
     }
   }
-  function propose(input: Request["input"]) {
-    return run({
-      kind: "review",
-      request: {
-        base,
-        live: studio.live,
-        operation: crypto.randomUUID(),
-        input,
+  function propose(input: Request["input"], submitted?: string) {
+    return run(
+      {
+        kind: "review",
+        request: {
+          base,
+          live: studio.live,
+          operation: crypto.randomUUID(),
+          input,
+        },
       },
-    });
+      submitted,
+    );
   }
   const manual = (cmd: Intent) => propose({ manual: cmd });
   const ask = (text: string) => propose({ text, section: current?.id });
@@ -427,6 +436,7 @@ export default function Editor({
       {room !== "Site" && !plan && !retry ? (
         <Rooms
           key={room}
+          initialPhone={mobileEntry}
           context={
             current
               ? draft?.pages.find((p) => p.sections.includes(current))?.title +
@@ -449,7 +459,10 @@ export default function Editor({
               {busy ? "Checking saved state…" : notice}
             </p>
             {retry && (
-              <button disabled={busy} onClick={() => run(retry)}>
+              <button
+                disabled={busy}
+                onClick={() => run(retry.action, retry.submitted)}
+              >
                 Retry same request
               </button>
             )}
@@ -544,7 +557,7 @@ export default function Editor({
                         className="brief"
                         onSubmit={(e) => {
                           e.preventDefault();
-                          ask(brief);
+                          propose({ text: brief, section: current?.id }, brief);
                         }}
                       >
                         <label>

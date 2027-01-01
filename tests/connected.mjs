@@ -126,6 +126,87 @@ try {
     console.log(view, issues);
     assert.deepEqual(issues, []);
   }
+  const note = "Unsent artist note";
+  const draftNote = page.getByLabel("Describe a change");
+  await draftNote.fill(note);
+  await hit("Home");
+  await hit("Check mobile layout");
+  const narrow = await page.locator(".narrow").count();
+  assert.ok(await page.locator(".sheet").evaluate((e) => e.clientWidth <= 375));
+  if (narrow) {
+    await hit("Desktop width");
+    await hit("Mobile width");
+    await hit("Desktop width");
+  }
+  await page.locator("input[name=command]").fill("Use a light background");
+  await hit("Review instruction →");
+  await hit("Reject");
+  await see("Discarded");
+  const afterReject = await draftNote.inputValue();
+  await hit("Use a light background");
+  await hit("Reject");
+  await see("Discarded");
+  const afterSuggestion = await draftNote.inputValue();
+  async function compareSurface(fit, point) {
+    const samples = [];
+    for (const room of ["Site", "Home", "Preview"]) {
+      await page.locator(".studioNav").getByText(room, { exact: true }).click();
+      const row = [];
+      for (const width of [375, 640]) {
+        const result = await page
+          .locator(".sheet")
+          .evaluate(async (root, width) => {
+            root.style.width = width + "px";
+            const img = root.querySelector(".mat img");
+            await img.decode();
+            const box = img.parentElement,
+              heading = getComputedStyle(root.querySelector("h2"));
+            return [
+              root.clientWidth,
+              img.height,
+              box.clientHeight,
+              getComputedStyle(img).objectFit,
+              getComputedStyle(img).objectPosition,
+              heading.fontSize,
+              heading.marginTop,
+            ];
+          }, width);
+        if (process.env.SHOTS)
+          await page
+            .locator(".mat")
+            .first()
+            .screenshot({
+              path: process.env.SHOTS + "/" + room + fit + width + ".png",
+            });
+        row.push(result);
+      }
+      await page
+        .locator(".sheet")
+        .evaluate((el) => el.style.removeProperty("width"));
+      samples.push(row);
+    }
+    console.log(
+      "Geometry",
+      JSON.stringify(samples),
+      "mobile",
+      narrow,
+      "notes",
+      afterReject === note,
+      afterSuggestion === note,
+    );
+    assert.equal(narrow, 1);
+    assert.equal(afterReject, note);
+    assert.equal(afterSuggestion, note);
+    for (const row of samples) {
+      assert.deepEqual(row, samples[0]);
+      for (const [width, h, box, mode, pos] of row) {
+        assert.ok(Math.abs(h - box) <= 1);
+        assert.equal(mode, fit);
+        assert.equal(pos, point);
+      }
+    }
+  }
+  await compareSurface("contain", "50% 50%");
   await hit("Work");
   await page.getByLabel("Search artwork").fill("Tide");
   await page.locator(".rack button").first().click();
@@ -146,9 +227,22 @@ try {
   await hit("Accept draft");
   await see("Saved to draft · r2");
   await hit("Home");
+  await hit("Site");
+  await hit("Talk");
+  assert.equal(await draftNote.inputValue(), note);
+  await hit("Home");
   await page.reload();
   await see("Welcome, June North");
   assert.equal(await page.locator(".folio.paper img").count(), 3);
+  await hit("Work");
+  await page.locator(".rack button").first().click();
+  await page.getByRole("button", { name: /1. Home \/ Selected works/ }).click();
+  await page.getByLabel("Image fit").selectOption("cover");
+  await page.getByLabel("Vertical focus").press("End");
+  await hit("Review framing");
+  await hit("Accept draft");
+  await see("Saved to draft · r3");
+  await compareSurface("cover", "50% 100%");
   assert.deepEqual(errors, []);
   console.log("Workspace handoff and draft persistence passed");
 } finally {

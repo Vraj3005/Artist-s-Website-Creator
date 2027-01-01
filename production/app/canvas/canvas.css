@@ -461,7 +461,7 @@ body:has(.canvas) {
   font-size: clamp(2.3rem, 5vw, 5.2rem);
   margin: 1.6rem 0;
 }
-.rooms h2 {
+.rooms h2:not(.folio *) {
   font:
     normal 2rem/1.1 Newsreader,
     serif;
@@ -470,10 +470,11 @@ body:has(.canvas) {
 .rooms button {
   margin: 0.2rem;
 }
-.rooms a {
+.rooms a:not(.folio *) {
   color: inherit;
 }
-.rooms img {
+.rack img,
+.listing img {
   max-width: 100%;
   height: auto;
 }

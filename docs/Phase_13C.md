@@ -15,3 +15,11 @@ Please verify that jumping from Work to the inspector preserves placement and ow
 ## Evidence
 
 Production typecheck, 20 tests and build passed. From root run node tests/connected.mjs on an isolated migrated local database. One browser journey checks setup through reload, seven destinations at six viewport widths (42 overflow checks), axe at desktop width, artwork search, list and placement selection, twelve samples, proposal comparison, acceptance and persistence. Inspected desktop and phone screenshots. No physical-device, screen-reader or human validation implied.
+
+## Round one
+
+Reproduced all three findings. In the 375 px sheet a 396 px image sat in a 287 px frame on Home and Preview. Site showed 287 px. At 640 px the mismatch was 326 vs 237 px. The workspace heading changed the smaller view from 25.6 to 32 px. The mobile shortcut rendered wide, and both a room command and a suggestion dropped the unsent Talk text.
+
+Scoped room images to thumbnails and excluded visitor headings and links from room typography. The shortcut now initializes the narrow sheet. Site submissions carry their text through retry separately from the request. Only the matching submitted Site text clears on successful review. This protects unsent text within the current session, not across a hard reload.
+
+[Framing comparison](13/framing.jpg) shows Site, Home and Preview in rows. Columns show contain at 375 and 640, then cover with bottom focus at both widths. Inspected all twelve captures. Measured frame/image heights now match at 287 and 237 respectively. Heading sizes and margins agree, phone opens at 375 or narrower, and the note survived suggestion, rejection and acceptance. The first test expected Talk while Inspect was selected. The test now returns to Talk before reading its value. Connected, build, typecheck, review, 20 production tests and foundation passed locally.

@@ -25,6 +25,7 @@ export const rooms = [
   "Settings",
 ];
 export default function Rooms({
+  initialPhone,
   context,
   room,
   studio,
@@ -34,10 +35,11 @@ export default function Rooms({
   disabled,
   notice,
 }: {
+  initialPhone: boolean;
   context: string;
   room: string;
   studio: Studio;
-  move: (s: string) => void;
+  move: (s: string, mobile?: boolean) => void;
   inspect: (id?: string) => void;
   ask: (q: string) => void;
   disabled: boolean;
@@ -47,7 +49,7 @@ export default function Rooms({
   const [query, search] = useState(""),
     [group, filter] = useState(""),
     [list, compact] = useState(false),
-    [phone, small] = useState(false),
+    [phone, small] = useState(initialPhone),
     [opened, read] = useState(false),
     [current, pick] = useState("");
   const art = m?.art.filter((a) => !withdrawn.includes(a.id)) ?? [];
@@ -123,7 +125,9 @@ export default function Rooms({
             </p>
             <button onClick={() => inspect()}>Manage art & collections</button>
             <button onClick={() => move("Templates")}>Browse templates</button>
-            <button onClick={() => move("Preview")}>Check mobile layout</button>
+            <button onClick={() => move("Preview", true)}>
+              Check mobile layout
+            </button>
             <h2>Activity</h2>
             <p>
               {studio.pending.length} open proposals · {base} saved revisions
