@@ -1,5 +1,7 @@
 # Sedani · Artist website studies
 
+[Connected canvas instructions](docs/Phase_12D.md)
+
 [Local sign-in instructions](docs/Phase_12B.md)
 
 [Production foundation and setup](docs/Phase_12A.md) · The code in production/ has its own manifest. Historical studies below remain separate.

@@ -83,6 +83,7 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("section"), page: id, title }),
   z.strictObject({ type: z.literal("heading"), section: id, title }),
   z.strictObject({ type: z.literal("place"), section: id, art: id }),
+  z.strictObject({ type: z.literal("unplace"), placement: id }),
   z.strictObject({
     type: z.literal("crop"),
     placement: id,
@@ -173,6 +174,15 @@ export function prepare(previous: Portfolio | null, cmd: Command): Portfolio {
         y: 50,
       });
       break;
+    case "unplace": {
+      const group = requireItem(
+        sections(m).find((s) =>
+          s.placements.some((x) => x.id === cmd.placement),
+        ),
+      );
+      group.placements = group.placements.filter((x) => x.id !== cmd.placement);
+      break;
+    }
     case "crop":
       Object.assign(
         requireItem(

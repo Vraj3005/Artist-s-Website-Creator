@@ -1,5 +1,9 @@
 # Change record
 
+## 12D · Connected workspace
+
+Added reviewable local edits, version recovery and separately confirmed test releases.
+
 ## 12C · Portfolio revisions
 
 Added typed commands, durable references, replay checks and immutable revision parts.

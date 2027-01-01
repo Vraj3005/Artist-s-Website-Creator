@@ -1,3 +1,4 @@
+import SessionButton from "./session-button";
 import { cookies } from "next/headers";
 import { database, record } from "../src/database";
 import { home, Denied } from "../src/identity";
@@ -47,14 +48,17 @@ export default async function Home({
         (info ? (
           <>
             <form action={account}>
-              <button name="action" value="logout">
-                Sign out
-              </button>
+              <SessionButton />
             </form>
             {info.spaces.map((w) => (
               <section key={w.id}>
                 <small>{w.owner ? "Owner" : "Read only"}</small>
                 <h2>{w.name}</h2>
+                {w.owner && (
+                  <a className="open" href={"/canvas?w=" + w.id}>
+                    Open canvas ↗
+                  </a>
+                )}
                 {w.owner && (
                   <form action={account}>
                     <input type="hidden" name="workspace" value={w.id} />
@@ -82,9 +86,7 @@ export default async function Home({
               Local one-time code{" "}
               <input type="password" name="code" required autoComplete="off" />
             </label>
-            <button name="action" value="login">
-              Enter studio
-            </button>
+            <SessionButton login />
           </form>
         ))}
     </main>

@@ -1,5 +1,6 @@
 "use server";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
+import { assertLocal } from "../src/origin";
 import { redirect } from "next/navigation";
 import { database, record } from "../src/database";
 import { login, logout, rename, Denied } from "../src/identity";
@@ -7,14 +8,7 @@ import { login, logout, rename, Denied } from "../src/identity";
 export async function account(data: FormData) {
   let next = "/";
   try {
-    const h = await headers();
-    const origin = h.get("origin");
-    if (
-      !origin ||
-      !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin) ||
-      new URL(origin).host !== h.get("host")
-    )
-      throw new Denied();
+    await assertLocal();
     const jar = await cookies();
     const token = jar.get("studio")?.value ?? "";
     const action = data.get("action");
