@@ -11,7 +11,11 @@ function localOnly() {
   if (process.env.SEDANI_LOCAL_LOGIN !== "enabled") throw new Denied();
 }
 // Local operator only. No registration or issuer selection endpoint.
-export async function issue(db: Pool, alias: string) {
+export async function issue(
+  db: Pool,
+  alias: string,
+  deliver?: (code: string) => Promise<void>,
+) {
   localOnly();
   const label = z
     .string()
@@ -45,6 +49,7 @@ export async function issue(db: Pool, alias: string) {
       digest(code),
       actor,
     ]);
+    await deliver?.(code);
     return code;
   });
 }
@@ -107,34 +112,48 @@ export function home(db: Pool, token: string) {
     return { user, spaces: rows };
   });
 }
-export function scoped<T>(
-  db: Pool,
-  token: string,
-  workspace: string,
-  mode: "read" | "write",
-  work: (c: PoolClient, scope: Scope) => Promise<T>,
-) {
+export function workspaceInfo(db: Pool, token: string, workspace: string) {
   return transaction(db, async (c) => {
     if (!id.safeParse(workspace).success) throw new Denied();
     const actor = (await authenticate(c, token)).id;
-    const lock = mode === "read" ? "FOR SHARE" : "FOR UPDATE";
     const ws = (
-      await c.query(
-        "select owner from workspaces where id=$1 AND (owner=$2 OR ($3 AND EXISTS(select 1 from readers where workspace=$1 and artist=$2))) " +
-          lock,
-        [workspace, actor, mode === "read"],
+      await c.query<{ name: string; owner: boolean }>(
+        "select name,owner=$2 as owner from workspaces where id=$1 and (owner=$2 or exists(select 1 from readers where workspace=$1 and artist=$2)) for share",
+        [workspace, actor],
       )
     ).rows[0];
-    if (!ws) throw new Denied();
     if (
-      ws.owner !== actor &&
-      (mode !== "read" ||
+      !ws ||
+      (!ws.owner &&
         !(
           await c.query(
             "select 1 from readers where workspace=$1 and artist=$2 for share",
             [workspace, actor],
           )
         ).rowCount)
+    )
+      throw new Denied();
+    await fresh(c, token);
+    return ws;
+  });
+}
+// Reader APIs return data only. Only owners may enter mutation callbacks.
+export function owned<T>(
+  db: Pool,
+  token: string,
+  workspace: string,
+  work: (c: PoolClient, scope: Scope) => Promise<T>,
+) {
+  return transaction(db, async (c) => {
+    if (!id.safeParse(workspace).success) throw new Denied();
+    const actor = (await authenticate(c, token)).id;
+    if (
+      !(
+        await c.query(
+          "select id from workspaces where id=$1 and owner=$2 for update",
+          [workspace, actor],
+        )
+      ).rowCount
     )
       throw new Denied();
     await fresh(c, token);
@@ -149,7 +168,7 @@ export function rename(
   workspace: string,
   name: string,
 ) {
-  return scoped(db, token, workspace, "write", async (c, scope) => {
+  return owned(db, token, workspace, async (c, scope) => {
     await c.query("update workspaces set name=$1 where id=$2 and owner=$3", [
       z.string().trim().min(1).max(100).parse(name),
       scope.workspace,

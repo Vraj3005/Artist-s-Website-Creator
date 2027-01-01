@@ -1,10 +1,8 @@
-import { writeFile } from "node:fs/promises";
 import { connect, record } from "./database";
-import { issue } from "./identity";
+import { deliver } from "./delivery";
 const db = connect();
 try {
-  const code = await issue(db, process.argv[2]);
-  await writeFile(".local-code", code, { flag: "wx", mode: 0o600 });
+  await deliver(db, process.argv[2], ".local-code");
   console.log(
     "One-use local sign-in code saved to .local-code for five minutes. Remove after use.",
   );

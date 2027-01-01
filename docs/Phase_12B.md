@@ -12,3 +12,7 @@ Start with [12A setup](Phase_12A.md), migrate again and use synthetic aliases on
 ## Reviewer questions
 
 Does the local-only ownership boundary support proceeding to synthetic artist persistence? Is there any blocking permission or session regression? For explicit standing approval include exactly one Reviewed base line with the full base SHA after READY.
+
+## First review correction
+
+On 207b8c9 a granted reader's trusted callback could commit a write, even though the browser action was protected. The CLI also committed an artist on failed file creation. Both reproductions failed their intended assertions. Reader queries now return typed data only. The owner callback checks ownership inside the transaction. Local delivery reserves an exclusive destination, writes and syncs before commit, and checks file identity before cleanup. This assumes an operator-controlled directory. A filesystem and PostgreSQL do not share crash atomicity. A crash may require removing a leftover file and reissuing. Ten tests passed including granted reads, denied writes, revocation, existing file, interrupted write, replacement preservation and retry. Strict checks, Next build, review assertions and browser checks passed.
