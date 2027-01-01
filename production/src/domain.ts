@@ -29,6 +29,8 @@ export async function claim(c: PoolClient) {
   ).rows[0];
 }
 export async function complete(c: PoolClient, key: string, lease: string) {
+  // Caller holds the transaction. Recheck the deadline after any row wait.
+  await c.query("SELECT id FROM jobs WHERE id=$1 FOR UPDATE", [key]);
   return (
     (
       await c.query(

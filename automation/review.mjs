@@ -9,6 +9,13 @@ const branches = new Map([
   ["12C", "phase-12c"],
   ["12D", "phase-12d"],
 ]);
+function reviewedBase(body, sha) {
+  const markers = body
+    .split(/\r?\n/)
+    .slice(2)
+    .filter((line) => /^\s*reviewed\s+base/i.test(line));
+  return markers.length === 1 && markers[0] === "Reviewed base " + sha;
+}
 export function inspect(db, policy, event, pr) {
   const repo = "Vraj3005/Artist-s-Website-Creator";
   if (
@@ -57,7 +64,7 @@ export function inspect(db, policy, event, pr) {
     if (
       policy.phase?.startsWith("12") &&
       m[2] === "READY" &&
-      event.body.split(/\r?\n/)[2] !== "STANDING-MERGE " + pr.baseSha
+      !reviewedBase(event.body, pr.baseSha)
     )
       return "hold";
     const ok = db

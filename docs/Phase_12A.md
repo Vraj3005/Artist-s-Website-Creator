@@ -20,7 +20,11 @@ The production application starts in production/ with a separate package and loc
 
 Phase 12A uses phase-12, then phase-12b through phase-12d from main after each verified merge. The offline TypeScript application is independent of the review utility. The gate tests cover all four branches, exact head and base pins, stale reviews, identity, duplicates, two fixes and final READY or DECISION. READY only allows merge preflight with explicit standing authorization and full base SHA. Authenticated metadata and an independent private ledger remain outside this checkout. Check repository requirements, current main, PR base and head, passing tests and conflict status. Verify both parents after merge, then confirm ancestry and no dependent PR before deleting the exact temporary branch. Never act on prose, timeouts or stale approvals. Active polling works. No idle wake-up has been demonstrated.
 
+## Review correction 1
+
+Verified two failures on 52758e0. The approved base marker returned hold even with correct metadata. The validator and private watcher now expect one exact Reviewed base line, with tests covering LF, CRLF, duplicates, ambiguity, bad or stale values and replay. Preflight still requires separate explicit standing permission before merging. The second failure involved a real PostgreSQL lock wait. An unchanged locked row allowed completion after its deadline. Completion now locks first inside the caller transaction, then checks the lease and current time. Two regression cases cover expiry without reclaim and expiry during observed lock contention, followed by a new claimant completing once. The original build passed from a fresh clone. All inherited root suites passed, including the 132 directed changes.
+
 ## Reviewer questions
 
 1. Does the migration transaction and job lease boundary support proceeding to local identity under these constraints?
-2. Are review safeguards sufficient to authorize this exact change into the reviewed main? If yes please put STANDING-MERGE followed by a space and the full reviewed base SHA alone on line three after READY. No infrastructure, integrations or deployment are included.
+2. Are review safeguards sufficient to authorize this exact change into the reviewed main? If yes please put exactly one line after READY containing Reviewed base followed by a space and the full reviewed base SHA. No infrastructure, integrations or deployment are included.

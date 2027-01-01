@@ -102,7 +102,7 @@ for (const phase of ["12A", "12B", "12C", "12D"]) {
           pr.sha +
           "\n" +
           status +
-          "\nSTANDING-MERGE " +
+          "\nReviewed base " +
           pr.baseSha,
         ...opts,
       });
@@ -135,3 +135,29 @@ for (const phase of ["12A", "12B", "12C", "12D"]) {
 console.log(
   "12A–D review gates passed including both terminal paths after two fixes",
 );
+for (const newline of ["\n", "\r\n"]) {
+  db = new DatabaseSync(":memory:");
+  const marker = "Reviewed base " + pr.baseSha;
+  const ready = (...lines) =>
+    run({
+      number: p.pr,
+      body: [
+        "[SEDANI-REVIEW] " + pr.sha,
+        "READY",
+        ...lines,
+        "Standing merge authorized.",
+      ].join(newline),
+    });
+  for (const bad of [
+    [],
+    [marker, marker],
+    [marker + " "],
+    [marker.slice(0, -1)],
+    ["Reviewed base " + pr.sha],
+    [marker, "Reviewed base " + pr.sha],
+    [marker, "Reviewed base: bad"],
+  ])
+    assert.equal(ready(...bad), "hold");
+  assert.equal(ready(marker), "preflight");
+  assert.equal(ready(marker), "hold");
+}
