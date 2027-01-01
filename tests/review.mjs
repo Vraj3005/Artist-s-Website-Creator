@@ -132,14 +132,34 @@ for (const phase of ["12A", "12B", "12C", "12D", "13A", "13B", "13C", "13D"]) {
     p.headSha = pr.sha = "4".repeat(40);
     assert.equal(check("FIX"), "hold");
     assert.equal(run({ number: p.pr }, "READY"), "hold");
-    assert.equal(
-      check(terminal),
-      terminal === "READY"
-        ? phase.startsWith("13")
-          ? "approval"
-          : "preflight"
-        : "owner",
-    );
+    assert.equal(check(terminal), terminal === "READY" ? "preflight" : "owner");
+    if (phase.startsWith("13")) {
+      const lines = [
+        "[SEDANI-REVIEW] " + pr.sha,
+        "READY",
+        "Reviewed base " + pr.baseSha,
+        "Standing merge authorized for Phase " + phase,
+      ];
+      for (const bad of [
+        { authorId: 99 },
+        { appId: 7 },
+        { edited: true },
+        { verified: false },
+        {
+          body: ["[SEDANI-REVIEW] " + "3".repeat(40), ...lines.slice(1)].join(
+            "\n",
+          ),
+        },
+      ])
+        assert.equal(check("READY", bad), "ignore");
+      for (const bad of [
+        lines.slice(0, 3),
+        [...lines.slice(0, 3), "Standing merge authorized for Phase 12D"],
+        [...lines, lines[0]],
+        [...lines, "FIX"],
+      ])
+        assert.equal(check("READY", { body: bad.join("\n") }), "hold");
+    }
     assert.equal(check(terminal), "hold");
   }
 }
@@ -192,7 +212,7 @@ for (const newline of ["\n", "\r\n"]) {
     [marker, "Reviewed base: bad"],
   ])
     assert.equal(ready(...bad), "hold");
-  assert.equal(ready(marker), "approval");
+  assert.equal(ready(marker), "preflight");
   p.phase = "12D";
   pr.branch = "phase-12d";
   db = new DatabaseSync(":memory:");

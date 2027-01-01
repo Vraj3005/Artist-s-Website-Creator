@@ -10,8 +10,8 @@ Local PostgreSQL, 19 production tests, type check, optimized build, access and c
 
 ## Reviewer questions
 
-Please confirm both corrections satisfy the review. Phase 13 has no standing merge authority. READY is for approval only. No merge will run.
+The owner has now authorized reviewed Phase 13A–D merges. Please verify the updated preflight restriction. For this new head only, use READY followed immediately by Reviewed base <full base SHA> and Standing merge authorized for Phase 13A on lines three and four if approved. A prior technical approval cannot authorize this commit. Existing branch requirements, identity verification, replay protection and pre-merge checks still apply.
 
 ## Round one
 
-Reproduced both issues before the fixes. A conflicting phase followed by the correct example reached preflight. Starting B in the header retained A and reference 0. Phase 13 cannot enter preflight even with matching markers. Exact, unique base and phase markers must be in positions three and four for the offline approval route. Phase 12 retains base-only authorization. All creation controls snapshot the brief immediately. Removed delayed writes. Expanded tests include normal motion, blank reset, LF and CRLF, duplicates and conflicts. Repeated local review tests, typecheck, 19 database/domain checks, production build, foundation and landing browser journeys. No live authentication or integration changes.
+Reproduced both issues before the fixes. A conflicting phase followed by the correct example reached preflight. Starting B in the header retained A and reference 0. Under the prior policy Phase 13 could not enter preflight even with matching markers. Exact, unique base and phase markers must be in positions three and four for the offline approval route. Phase 12 retains base-only authorization. All creation controls snapshot the brief immediately. Removed delayed writes. Expanded tests include normal motion, blank reset, LF and CRLF, duplicates and conflicts. Repeated local review tests, typecheck, 19 database/domain checks, production build, foundation and landing browser journeys. No live authentication or integration changes.

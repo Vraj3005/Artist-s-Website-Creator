@@ -25,6 +25,11 @@ function reviewedBase(body, sha) {
 function phaseMarker(body, phase) {
   const lines = body.split(/\r?\n/);
   return (
+    !lines
+      .slice(4)
+      .some((line) =>
+        /^\s*(?:\[SEDANI-REVIEW\]|(?:FIX|READY|DECISION)\s*$)/i.test(line),
+      ) &&
     lines[3] === "Standing merge authorized for Phase " + phase &&
     lines.filter((line) => /^\s*standing\s+merge/i.test(line)).length === 1
   );
@@ -89,7 +94,7 @@ export function inspect(db, policy, event, pr) {
       ? {
           FIX: "triage",
           DECISION: "owner",
-          READY: /^12/.test(policy.phase ?? "") ? "preflight" : "approval",
+          READY: /^(12|13)/.test(policy.phase ?? "") ? "preflight" : "approval",
         }[m[2]]
       : "ignore";
   } finally {
