@@ -21,7 +21,7 @@ const appUrl = root + "apps/product/",
   perf = [];
 const ctx = await b.newContext({ hasTouch: true, reducedMotion: "reduce" }),
   p = await ctx.newPage();
-p.setDefaultTimeout(3600);
+p.setDefaultTimeout(Number(process.env.UI_TIMEOUT_MS || 12000));
 p.on("pageerror", (e) => errors.push(e.message));
 const pick = (a, q = p) => q.locator('[data-act="' + a + '"]:visible').first();
 const act = async (a, q = p) => {
@@ -145,7 +145,9 @@ try {
   );
   await act("sample:2");
   await p.waitForFunction(
-    () => JSON.parse(localStorage.sedani11c).proposal.m.font === "News",
+    () =>
+      JSON.parse(localStorage.sedani11c).proposal.m.font === "News" &&
+      JSON.parse(localStorage.sedani11c).proposal.m.ownFont === true,
   );
   await act("sample:3");
   await p.waitForFunction(

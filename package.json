@@ -6,7 +6,8 @@
     "build": "node build.mjs",
     "start": "node serve.mjs",
     "test": "node tests/review.mjs && node tests/privacy.mjs && node tests/product.mjs && node tests/run.mjs",
-    "product": "node tests/product.mjs"
+    "product": "node tests/product.mjs",
+    "editions": "node tests/switches.mjs && node tests/edge.mjs && node tests/editions.mjs"
   },
   "devDependencies": {
     "@sparticuz/chromium": "158.0.1",

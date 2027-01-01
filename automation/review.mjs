@@ -13,8 +13,12 @@ export function inspect(db, policy, event, pr) {
     pr.number !== policy.pr ||
     event.number !== policy.pr ||
     pr.headRepo !== repo ||
-    pr.branch !== "phase-11c-product-experience" ||
-    pr.base !== "main" ||
+    pr.branch !==
+      (policy.phase === "11D"
+        ? "phase-11d-artist-templates"
+        : "phase-11c-product-experience") ||
+    pr.base !==
+      (policy.phase === "11D" ? "phase-11c-product-experience" : "main") ||
     event.authorId !== policy.reviewer ||
     event.appId !== policy.app ||
     !event.id ||

@@ -52,3 +52,13 @@ for (let status of ["READY", "DECISION"]) {
   assert.equal(run(), "hold");
 }
 console.log("14 offline review assertions passed");
+p.phase = "11D";
+p.pr = pr.number = 2;
+assert.equal(run({ number: 2 }), "ignore");
+pr.branch = "phase-11d-artist-templates";
+assert.equal(run({ number: 2 }), "ignore");
+pr.base = "phase-11c-product-experience";
+assert.equal(run({ number: 2, id: 99 }), "triage");
+assert.equal(run({ number: 2, id: 100 }), "ignore");
+assert.equal(run({ number: 1 }), "ignore");
+console.log("5 stacked PR assertions passed");

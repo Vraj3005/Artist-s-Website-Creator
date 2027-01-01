@@ -1,3 +1,4 @@
+import { reader, sample, studies, layout, style } from "./editions.js";
 import {
   btn as b,
   icon as ic,
@@ -435,7 +436,15 @@ function uses(n, m = d) {
     )
     .filter(Boolean);
 }
+const editions = reader(visible, src);
+let tablet = false;
 function display(m = d, editing = false, pi = p) {
+  if (!editing && !s.deleted)
+    return editions.view(m, {
+      page: pi,
+      live: m === s.live && ["Visitor", "Reader"].includes(route),
+    });
+  m = style(m);
   const pg = m.pages[pi] || m.pages[0];
   if (!m || s.deleted) return warn("Restricted");
 
@@ -553,6 +562,7 @@ function nav() {
   scrollTo(0, 0);
 }
 function render() {
+  editions.clear();
   if (stale || pendingSecurity) {
     review = null;
     const operation =
@@ -584,6 +594,23 @@ function render() {
   if (!item()) l = 0;
   if (s.deleted || !s.auth || route === "Start") {
     root.innerHTML = auth();
+    return;
+  }
+  if (/^Edition([0-9]|1[01])$/.test(route)) {
+    const k = Number(route.slice(7));
+    root.innerHTML =
+      "<main>" +
+      editions.view(sample(initial().d, k), { sample: true }) +
+      '<p style="text-align:center">Synthetic study · ' +
+      names[k] +
+      ' · <a href="#Templates">Explore all templates</a></p></main>';
+    return;
+  }
+  if (route === "Reader") {
+    root.innerHTML =
+      "<main>" +
+      visitor() +
+      '<p><a href="#Templates">Back to studio</a></p></main>';
     return;
   }
   if (route === "Staff") {
@@ -838,16 +865,15 @@ function chat(phone = false) {
         : "") +
     (s.directions
       ? grid(
-          ...names
-            .slice(0, 3)
+          ...(s.photos ? [2, 4, 11] : [0, 1, 2])
+            .map((i) => names[i])
             .map(
               (t, n) =>
                 '<button data-act="direction:' +
                 n +
                 '"><img alt="" src="' +
-                base +
-                "edition" +
-                n +
+                "covers/" +
+                names.indexOf(t) +
                 '.webp">' +
                 t +
                 "</button>",
@@ -868,6 +894,14 @@ function chat(phone = false) {
       : "") +
     (review ? confirmBox() : "") +
     command() +
+    row(
+      ...[
+        "Show three photographic layouts",
+        "Switch to Afterlight but keep my typography",
+        "Keep this painting uncropped",
+        "Show this on my phone",
+      ].map((x, i) => b("brief:" + i, x)),
+    ) +
     row(
       ...prompts.map((t, n) =>
         b(
@@ -912,6 +946,13 @@ function say(text) {
     return toast("Verify the owner first");
   if (text.trim().toLowerCase() === "yes, publish") return release();
   if (loading) return;
+  if (/on my phone|phone preview/i.test(text))
+    return dialog(
+      '<div style="max-width:375px">' +
+        display(s.proposal?.m || d, false, 0) +
+        "</div>",
+      true,
+    );
   if (route !== "Assistant" && !phone) {
     runPage("Assistant");
     window.addEventListener("hashchange", () => say(text), { once: true });
@@ -944,6 +985,7 @@ function say(text) {
     const t = text.toLowerCase(),
       m = copy(s.proposal?.m || d),
       z = m.pages[p]?.items[l];
+    const named = names.findIndex((x) => t.includes(x.toLowerCase()));
     let note = "",
       answer = "";
     if (s.proposal && s.proposal.rev !== s.rev)
@@ -951,6 +993,84 @@ function say(text) {
     else if (t.includes("publish")) {
       if (s.proposal) answer = "Apply the proposal before release review.";
       else return request();
+    } else if (/three.*photo/.test(t)) {
+      s.directions = true;
+      s.photos = true;
+      answer = "Choose Afterlight, Sequence or Room Guide.";
+    } else if (/restore.*design/.test(t)) {
+      const old = s.history.find((x) => x.theme !== m.theme);
+      if (old) {
+        layout(m, old.theme);
+        note = "Previous format · " + names[m.theme];
+      } else answer = "No earlier format";
+    } else if (/more spacious/.test(t)) {
+      const targets = m.pages
+        .flatMap((pg) => pg.items)
+        .filter((x) => x.type === "Gallery" && !x.lock);
+      if (!targets.length) answer = "No unlocked galleries.";
+      else {
+        for (const x of targets)
+          x.gutter = Math.min(100, (x.gutter ?? m.gap) + 16);
+        note = "Spacing in " + targets.length + " unlocked galleries";
+      }
+    } else if (/uncropped/.test(t)) {
+      if (z?.type !== "Image" || z.lock)
+        answer = "Select an unlocked image in Site.";
+      else {
+        z.fit = "contain";
+        note = "Selected image · contain";
+      }
+    } else if (/only this collection/.test(t)) {
+      if (z?.type !== "Gallery" || z.lock || m.density)
+        answer = "Select an unlocked gallery with local density.";
+      else {
+        z.cols = z.cols === 2 ? 3 : 2;
+        note = "Selected gallery only";
+      }
+    } else if (/remove.*animation/.test(t)) {
+      m.low = true;
+      m.effect = "None";
+      note = "Reduced motion on every page";
+    } else if (/homepage.*cinematic/.test(t)) {
+      let hero = m.pages[0].items.find((x) => x.type === "Image");
+      if (!hero || hero.lock) answer = "An unlocked cover is required.";
+      else {
+        hero.cinema = true;
+        note = "Home only · widescreen matte, original fit retained";
+      }
+    } else if (
+      /keep everything else unchanged/.test(t) &&
+      s.proposal &&
+      named < 0
+    ) {
+      answer =
+        "The current proposal remains unchanged. Review all listed differences.";
+    } else if (
+      named >= 0 ||
+      /minimalist|fashion magazine/.test(t) ||
+      (s.photos && /first|second|third/.test(t))
+    ) {
+      layout(
+        m,
+        named >= 0
+          ? named
+          : t.includes("minimalist")
+            ? 0
+            : t.includes("fashion")
+              ? 3
+              : t.includes("second")
+                ? 4
+                : t.includes("third")
+                  ? 11
+                  : 2,
+      );
+      if (/keep.*typ/.test(t)) {
+        m.font = style(d).font;
+        m.ownFont = true;
+      }
+      note = names[m.theme] + " · all pages, placements retained";
+      s.photos = false;
+      s.directions = false;
     } else if (t.includes("create") && /gallery|website/.test(t)) {
       s.directions = true;
       answer =
@@ -971,7 +1091,8 @@ function say(text) {
       note = "Site layout and palette";
       s.directions = false;
     } else if (/typography|keep type/.test(t)) {
-      m.font = d.font;
+      m.font = style(d).font;
+      m.ownFont = true;
       note = "Retain current typeface";
     } else if (/latest collection/.test(t)) {
       if (m.groups.length) {
@@ -1020,13 +1141,8 @@ function say(text) {
     render();
   }, 340);
 }
-function layout(m, k) {
-  m.theme = k;
-  if (!m.typeLock) m.font = [1, 6, 9].includes(k) ? "Inter" : "News";
-  m.bg = [2, 9, 10].includes(k) ? "#20211f" : "#fffdf8";
-  m.fg = [2, 9, 10].includes(k) ? "#fffdf8" : "#171715";
-}
 function editor() {
+  const defaults = style(d);
   let z = item();
   return (
     title(
@@ -1036,6 +1152,7 @@ function editor() {
         b("redo", "Redo"),
         jump("Assistant", "Ask about selection"),
         jump("Templates"),
+        b("readDraft", "Explore draft"),
         jump("Settings"),
       ),
     ) +
@@ -1100,9 +1217,22 @@ function editor() {
                             "Collection",
                             d.groups.map((x, n) => n + " · " + x.name),
                             z.group + " · " + d.groups[z.group]?.name,
-                          ) + select("cols", "Columns", [1, 2, 3, 4], z.cols)
+                          ) +
+                          select("cols", "Columns", [1, 2, 3, 4], z.cols) +
+                          txt(
+                            "gutter",
+                            "Gallery spacing",
+                            z.gutter ?? d.gap,
+                            "range",
+                          )
                         : z.type === "Text"
-                          ? txt("text", "Content", z.text)
+                          ? txt("text", "Content", z.text) +
+                            select(
+                              "font",
+                              "Local type",
+                              ["Inherit", "News", "Plex", "Inter", "Georgia"],
+                              z.font,
+                            )
                           : ""),
                   "Apply locally",
                 )),
@@ -1114,13 +1244,33 @@ function editor() {
         "styles",
         txt("name", "Header", d.name, "text", true) +
           txt("footer", "Footer", d.footer) +
-          select("font", "Type", ["News", "Inter", "Georgia"], d.font) +
+          select(
+            "font",
+            "Type",
+            ["News", "Inter", "Georgia", "Plex"],
+            defaults.font,
+          ) +
           check("lock", "Protect typography", d.typeLock) +
           row(
-            txt("bg", "Background", d.bg, "color"),
-            txt("fg", "Text", d.fg, "color"),
+            txt("bg", "Background", defaults.bg, "color"),
+            txt("fg", "Text", defaults.fg, "color"),
           ) +
-          txt("gap", "Space", d.gap, "range"),
+          txt("gap", "Space", d.gap, "range") +
+          select(
+            "navStyle",
+            "Navigation",
+            ["Spread", "Center", "Compact"],
+            d.navStyle,
+          ) +
+          select("margin", "Margins (%)", [2, 4, 6, 8], d.margin ?? 4) +
+          select(
+            "density",
+            "Unlocked grids",
+            ["Local", 1, 2, 3, 4],
+            d.density || "Local",
+          ) +
+          select("speed", "Motion (ms)", [0, 160, 320, 500], d.speed ?? 320) +
+          check("resetStyle", "Use template palette and unlocked type", false),
         "Update all pages",
       ),
     ) +
@@ -1385,11 +1535,13 @@ function templates() {
           "Interior",
         ],
         Color: ["Light", "Dark"],
+        Style: [...new Set(studies.map((x) => x[4]))],
         Layout: ["Grid", "Feature"],
         Category: ["Interactive", "Traditional"],
       }).map(([k, a]) => sel(k, [k, ...a], filters[k])),
       sel("mode", ["All", "Recent", "Favorites"], mode),
     ) +
+    "<details><summary>Motion & effects</summary>" +
     card(
       "Optional effects",
       form(
@@ -1403,7 +1555,7 @@ function templates() {
         "Apply preference",
       ),
     ) +
-    '<div id="catalog" class="works"></div>'
+    '</details><p>Choose a cover to compare with your work. Full study opens a separate illustrated portfolio.</p><div id="catalog" class="works"></div>'
   );
 }
 function catalog() {
@@ -1425,6 +1577,7 @@ function catalog() {
             "Motion",
             "Interior",
           ][n],
+          Style: studies[n][4],
           Color: [2, 9, 10].includes(n) ? "Dark" : "Light",
           Layout: [1, 2, 3, 4, 8, 10].includes(n) ? "Feature" : "Grid",
           Category: [2, 4, 8, 10, 11].includes(n)
@@ -1440,9 +1593,7 @@ function catalog() {
         return (
           '<div><button data-act="template:' +
           n +
-          '"><img alt="" src="' +
-          base +
-          "edition" +
+          '"><img loading="lazy" alt="" src="covers/' +
           n +
           '.webp"><strong>' +
           names[n] +
@@ -1456,6 +1607,7 @@ function catalog() {
             ),
             tag(meta.Category),
             meta.Profession,
+            '<a href="#Edition' + n + '">Full study ↗</a>',
           ) +
           "</div>"
         );
@@ -1463,28 +1615,40 @@ function catalog() {
       .join("") || "No results";
 }
 function templatePreview() {
+  const impact = d.pages
+    .map((pg) => pg.title + " (" + pg.items.length + " sections)")
+    .join(" · ");
+  const candidate = style({ ...d, theme: template });
   dialog(
     title(names[template]) +
       row(
         sel("compare", ["Single", ...names], names[compare] || "Single"),
         b("compact", phone ? "Desktop" : "Mobile"),
+        b("tablet", tablet ? "Full width" : "Tablet"),
         main("use", "Apply template"),
         b("close", "Cancel"),
       ) +
-      '<p>Homepage adaptation · palette changes globally. Locked typography persists. Interactive layouts require a motion fallback.</p><div class="grid">' +
+      "<p>" +
+      h(studies[template][3]) +
+      " " +
+      h(impact) +
+      " · All placements stay in order. " +
+      h(candidate.font) +
+      " / " +
+      h(candidate.bg) +
+      ' · Local styles and locks stay. Narrow screens collapse columns. Large crops may hide edges. Only the draft changes.</p><div class="edviews">' +
       [template, compare]
         .filter((i) => i >= 0)
-        .map((n) => {
-          let m = copy(d);
-          layout(m, n);
-          return (
+        .map(
+          (i) =>
             '<div style="max-width:' +
-            (phone ? "365px" : "100%") +
-            '">' +
-            display(m, false, 0) +
-            "</div>"
-          );
-        })
+            (phone ? "365px" : tablet ? "768px" : "100%") +
+            '"><strong>' +
+            names[i] +
+            "</strong>" +
+            editions.view({ ...d, theme: i }) +
+            "</div>",
+        )
         .join("") +
       "</div>",
     true,
@@ -1699,7 +1863,10 @@ function visitor() {
     return warn(
       "Password required · private preview only. No passwords collected.",
     );
-  return display(s.live, false, p);
+  return (
+    (route === "Visitor" ? '<a href="#Reader">Open full website ↗</a>' : "") +
+    display(s.live, false, 0)
+  );
 }
 function inbox() {
   let x = s.inbox[thread];
@@ -2268,6 +2435,15 @@ function action(a) {
       k === "interrupt" ? "Interrupted. Retry last command." : "Cancelled.";
   }
   if (k === "retry") return say(s.last || prompts[0]);
+  if (k === "brief")
+    return say(
+      [
+        "Show three photographic layouts",
+        "Switch to Afterlight but keep my typography",
+        "Keep this painting uncropped",
+        "Show this on my phone",
+      ][n],
+    );
   if (k === "direction")
     return say(["First design", "Use second design", "Third template"][n]);
   if (k === "correct") {
@@ -2478,13 +2654,20 @@ function action(a) {
         txt("name", "Collection", d.groups[n].name, "text", true),
       ),
     );
+  if (k === "readDraft") return dialog(display(d, false, 0), true);
   if (k === "template") {
+    compare = -1;
     template = n;
     s.recent = [n, ...s.recent.filter((j) => j !== n)];
-    persist();
+    return templatePreview();
+  }
+  if (k === "tablet") {
+    tablet = !tablet;
+    phone = false;
     return templatePreview();
   }
   if (k === "compact") {
+    tablet = false;
     phone = !phone;
     return templatePreview();
   }
@@ -2581,14 +2764,24 @@ function submit(a, v) {
     return;
   }
   if (k === "styles") {
-    if (d.typeLock && v.font !== d.font)
+    if (d.typeLock && v.font !== style(d).font)
       return toast("Unlock typography first");
     return edit("Shared style", (m) =>
       Object.assign(m, {
-        font: v.font,
+        font: v.resetStyle && !v.lock ? "News" : v.font,
+        ownFont:
+          !!v.lock ||
+          (!v.resetStyle && (d.ownFont || v.font !== style(d).font)),
+        ownPalette:
+          !v.resetStyle &&
+          (d.ownPalette || v.bg !== style(d).bg || v.fg !== style(d).fg),
+        navStyle: v.navStyle,
+        margin: +v.margin,
+        density: +v.density || 0,
+        speed: +v.speed,
         typeLock: !!v.lock,
-        fg: v.fg,
-        bg: v.bg,
+        fg: v.resetStyle ? "#191913" : v.fg,
+        bg: v.resetStyle ? "#fffdf8" : v.bg,
         gap: +v.gap,
         footer: v.footer,
         name: v.name,
@@ -2598,7 +2791,14 @@ function submit(a, v) {
   if (k === "local" && !item().lock)
     return edit("One placement", (m) => {
       for (let [a, x] of Object.entries(v))
-        m.pages[p].items[l][a] = ["group", "art", "cols", "x", "y"].includes(a)
+        m.pages[p].items[l][a] = [
+          "group",
+          "art",
+          "cols",
+          "x",
+          "y",
+          "gutter",
+        ].includes(a)
           ? parseInt(x)
           : x;
     });
@@ -2700,7 +2900,17 @@ function submit(a, v) {
   persist();
   render();
 }
+document.addEventListener(
+  "error",
+  (e) => {
+    if (e.target.matches?.(".edition img"))
+      e.target.replaceWith(document.createTextNode("Image unavailable"));
+  },
+  true,
+);
 document.onclick = (e) => {
+  const turn = e.target.closest("[data-turn]");
+  if (turn && !stale && !pendingSecurity) return editions.turn(turn);
   let t = e.target.closest("[data-act]");
   if (!t) return;
   action(t.dataset.act);
