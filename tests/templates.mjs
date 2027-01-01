@@ -174,5 +174,154 @@ export async function templates(p, url, code) {
   await hit("Site");
   await see("Draft r4");
   await see("Unpublished");
+  await pendingAndFonts(p, hit, see);
   console.log("Illustrator journey passed");
+}
+
+async function pendingAndFonts(p, hit, see) {
+  const original = async (title) => {
+    await hit("Work");
+    await p.locator(".rack button").filter({ hasText: title }).click();
+    await hit("Edit original details");
+  };
+  const fields = ["Title", "Image description", "Credit"];
+  const details = p
+    .locator("details[open]")
+    .filter({ hasText: "Review original details" });
+  const values = () =>
+    Promise.all(
+      fields.map((f) => details.getByLabel(f, { exact: true }).inputValue()),
+    );
+  const edit = async (title) => {
+    await original(title);
+    const expected = fields.map((f) => "Pending " + title + " " + f);
+    for (const [i, label] of fields.entries())
+      await details.getByLabel(label, { exact: true }).fill(expected[i]);
+    return expected;
+  };
+  const accept = async (r) => {
+    await hit("Accept draft");
+    await see("Saved to draft · r" + r);
+  };
+  const family = async (selector) =>
+    p
+      .locator(selector + " .mast strong")
+      .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).fontFamily));
+  const compare = async (citronSaved = false) => {
+    await hit("Templates");
+    await p.getByText("Compare layouts").click();
+    await p.locator(".pairs .mast").last().waitFor();
+    assert.equal(
+      await p
+        .locator(".pairs")
+        .evaluate((e) =>
+          e.innerHTML.includes("Pending Citron Image description"),
+        ),
+      citronSaved,
+    );
+    assert.equal(
+      await p
+        .locator(".pairs")
+        .evaluate((e) =>
+          /Pending After hours|Unsent caption/.test(e.innerHTML),
+        ),
+      false,
+    );
+    const types = await family(".pairs");
+    await p.keyboard.press("Escape");
+    return types;
+  };
+  const font = async (face, r) => {
+    await hit("Site");
+    await hit("Inspect");
+    await p.getByText("Profile and pages", { exact: true }).click();
+    await p.getByLabel("Typography").selectOption(face);
+    await accept(r);
+  };
+  const a = await edit("Citron"),
+    b = await edit("After hours");
+  await hit("Edit placement of Sunlit");
+  await p.getByLabel("Caption", { exact: true }).fill("Unsent caption");
+  await compare();
+  await original("Citron");
+  const found = await values();
+  console.log("After cancel", found);
+  await hit("Templates");
+  await hit("Preview Folio No. 1");
+  await accept(5);
+  await font("Serif", 6);
+  const serif = await compare();
+  console.log("Serif comparison", serif);
+  assert.deepEqual(found, a);
+  assert.deepEqual(serif, ["Newsreader, serif", "Newsreader, serif"]);
+  await hit("Preview Pixel Field");
+  await see("Your proposal");
+  assert.deepEqual(await family(".stage"), ["Newsreader, serif"]);
+  await accept(7);
+  assert.deepEqual(await family(".stage"), ["Newsreader, serif"]);
+  await hit("Edit placement of Sunlit");
+  assert.equal(
+    await p.getByLabel("Caption", { exact: true }).inputValue(),
+    "Unsent caption",
+  );
+  await original("After hours");
+  assert.deepEqual(await values(), b);
+  await hit("Review original details");
+  await hit("Reject");
+  await see("Discarded");
+  assert.deepEqual(await values(), b);
+  await hit("Review publication ↗");
+  await hit("Confirm test publication");
+  await see("Test release 1 / r7");
+  await hit("View test release");
+  assert.equal(
+    await p
+      .locator(".folio")
+      .evaluate((e) => /Pending |Unsent caption/.test(e.innerHTML)),
+    false,
+  );
+  await hit("View draft");
+  await original("Citron");
+  assert.deepEqual(await values(), a);
+  await hit("Review original details");
+  await see("Pending Citron Title");
+  let lost = false;
+  await p.route("**/canvas?*", async (route) => {
+    if (lost || route.request().method() !== "POST") return route.continue();
+    assert.equal((await route.fetch()).status(), 200);
+    lost = true;
+    await route.abort("failed");
+  });
+  await hit("Accept draft");
+  await hit("Retry same request");
+  await see("Saved to draft · r8");
+  await p.unroute("**/canvas?*");
+  assert.ok(lost);
+  assert.equal(
+    await details
+      .getByText("Unsaved original details", { exact: false })
+      .count(),
+    0,
+  );
+  await original("After hours");
+  assert.deepEqual(await values(), b);
+  await p.reload();
+  await see("Draft r8");
+  assert.deepEqual(await family(".stage"), ["Newsreader, serif"]);
+  await original("Pending Citron Title");
+  assert.deepEqual(await values(), a);
+  await original("After hours");
+  assert.notDeepEqual(await values(), b);
+  await font("Sans", 9);
+  assert.deepEqual(await compare(true), ["system-ui", "system-ui"]);
+  await hit("Preview Folio No. 1");
+  await accept(10);
+  assert.deepEqual(await family(".stage"), ["system-ui"]);
+  await font("Inherited", 11);
+  assert.deepEqual(await compare(true), ["system-ui", "system-ui"]);
+  await hit("Preview Pixel Field");
+  await accept(12);
+  await p.reload();
+  await see("Draft r12");
+  assert.deepEqual(await family(".stage"), ["system-ui"]);
 }

@@ -18,6 +18,7 @@ export default async function Canvas({
     const state = await workspace({ db: database(), token, w });
     return (
       <Editor
+        key={w}
         view={view}
         preferences={(await setup({ db: database(), token, w })).current}
         w={w}

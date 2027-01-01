@@ -4,6 +4,7 @@ import { studies, addPrint } from "../../src/studies";
 export type Selection = Portfolio["pages"][number]["sections"][number];
 export type Edits = Partial<
   Record<
+    | `original:${string}`
     | `frame:${string}`
     | "name"
     | "bio"
@@ -36,8 +37,10 @@ export function Inspector({
   const headingKey = `heading:${selected.id}` as const;
   const sectionKey = `section:${page.id}` as const;
   const item = selected.placements.find((x) => x.id === active);
-  function field(name: string, fallback: string | number) {
-    const key = `frame:${active}:${name}` as const;
+  function field(name: string, fallback: string | number, artwork?: string) {
+    const key = artwork
+      ? (`original:${artwork}:${name}` as const)
+      : (`frame:${active}:${name}` as const);
     return {
       value: edits[key] ?? fallback,
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -174,7 +177,7 @@ export function Inspector({
                     name="title"
                     required
                     maxLength={120}
-                    defaultValue={a.title}
+                    {...field("title", a.title, a.id)}
                   />
                 </label>
                 <label>
@@ -183,7 +186,7 @@ export function Inspector({
                     name="alt"
                     required
                     maxLength={120}
-                    defaultValue={a.alt}
+                    {...field("alt", a.alt, a.id)}
                   />
                 </label>
                 <label>
@@ -192,9 +195,17 @@ export function Inspector({
                     name="credit"
                     required
                     maxLength={120}
-                    defaultValue={a.credit}
+                    {...field("credit", a.credit, a.id)}
                   />
                 </label>
+                {Object.keys(edits).some((key) =>
+                  key.startsWith(`original:${a.id}:`),
+                ) && (
+                  <small>
+                    Unsaved original details. Review separately before
+                    reloading.
+                  </small>
+                )}
                 <button>Review original details</button>
               </form>
               <button

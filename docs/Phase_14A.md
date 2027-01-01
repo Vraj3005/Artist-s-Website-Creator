@@ -29,3 +29,13 @@ Using the isolated databases and Node 24 setup in README, run npm run migrate, n
 ## Reviewer questions
 
 Please check stable reference mapping, pending input preservation, exact placement scope, release privacy and comparison accuracy. Review only Phase 14A. A READY response does not grant merge authority.
+
+## PR 12 · First correction
+
+Reproduced both failures on 9e48fb1. A return from comparison reset Citron's title, alt and credit to the original values. In the same browser Folio displayed Newsreader while Pixel Field displayed system-ui under an explicit Serif choice.
+
+The editor now tracks pending original fields by artwork ID independently of placement fields. Only matching accepted submissions clear the submitted values. Workspace changes remount the editor, and session locks and withdrawal remove inaccessible edits. Unsubmitted fields still expire on reload. Explicit type rules now follow all template defaults.
+
+The expanded local Chromium journey edits two originals and one caption, cancels comparison, accepts layout and font changes, rejects metadata, checks a separate private test release, drops the metadata acceptance reply and retries. The retry returns r8. Only the accepted original appears with updated details after reload. The font test checks both comparison panes, the proposed change, applied layouts, return and reload across Serif, Sans and Inherited. An initial test queried the proposal before arrival and a second assertion incorrectly expected already accepted text to stay hidden. The final test waits for review and checks saved and pending text separately.
+
+Local reruns passed 24/24 production tests, typecheck, build, template journey, connected workspace, review safeguards and foundation tests including cross-tab withdrawal and sign-out. No production or human validation is implied.

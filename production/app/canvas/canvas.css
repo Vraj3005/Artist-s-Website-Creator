@@ -587,12 +587,6 @@ body:has(.canvas) {
   aspect-ratio: 1.1;
   background: #8882;
 }
-.folio[data-face="Serif"] :is(.mast strong, h2, .hang, .bio) {
-  font-family: Newsreader, serif;
-}
-.folio[data-face="Sans"] :is(.mast strong, h2, .hang, .bio) {
-  font-family: system-ui;
-}
 .folio[data-design="Pixel Field"] {
   padding: 3cqw;
   font-family: system-ui;
@@ -715,4 +709,12 @@ body:has(.canvas) {
 }
 .controls .frameControls small {
   line-height: 1.45;
+}
+
+/* Artist choices take precedence over all template defaults. */
+.folio[data-face="Serif"] :is(.mast strong, h2, .hang, .bio) {
+  font-family: Newsreader, serif;
+}
+.folio[data-face="Sans"] :is(.mast strong, h2, .hang, .bio) {
+  font-family: system-ui;
 }

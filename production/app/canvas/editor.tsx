@@ -294,6 +294,35 @@ export default function Editor({
   const channel = useRef<BroadcastChannel | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { draft, base, withdrawn } = studio;
+  useEffect(() => {
+    if (locked) {
+      editFields({});
+      localSubmission.current = null;
+      return;
+    }
+    const allowed = new Set(
+      draft?.art.filter((a) => !withdrawn.includes(a.id)).map((a) => a.id),
+    );
+    const placements = new Set(
+      draft?.pages.flatMap((p) =>
+        p.sections.flatMap((s) =>
+          s.placements.filter((x) => allowed.has(x.art)).map((x) => x.id),
+        ),
+      ),
+    );
+    editFields((previous) => {
+      const next = { ...previous };
+      for (const key of Object.keys(previous) as (keyof Edits)[]) {
+        const [target, id] = key.split(":");
+        if (
+          (target === "original" && !allowed.has(id)) ||
+          (target === "frame" && !placements.has(id))
+        )
+          delete next[key];
+      }
+      return next;
+    });
+  }, [locked, draft, withdrawn]);
   const current =
     draft?.pages.flatMap((p) => p.sections).find((s) => s.id === selection) ??
     draft?.pages[0].sections[0];
@@ -368,6 +397,10 @@ export default function Editor({
           const cmd = req.input.manual;
           const fields: Edits = {};
           switch (cmd.type) {
+            case "metadata":
+              for (const k of ["title", "credit", "alt"] as const)
+                fields[`original:${cmd.art}:${k}`] = cmd.meta[k];
+              break;
             case "framing":
               for (const k of ["caption", "position", "x", "y", "fit"] as const)
                 fields[`frame:${cmd.placement}:${k}`] = String(cmd[k]);
