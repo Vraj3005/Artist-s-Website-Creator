@@ -16,3 +16,12 @@ No real OAuth, email registration or uploads. The isolated preview uses an expli
 
 Please review the guest boundary and interrupted setup behavior. If authorized, use the exact reviewed base on line three and Standing merge authorized for Phase 13B on line four.
 Local result · 20/20 production tests, review gate, typecheck, build and both browser journeys passed. One parallel browser run timed out waiting for load after navigation. Serial rerun passed with the original timeout. Unverified on physical devices.
+
+## Correction one
+
+Both findings reproduced on the original build. Guest B's form showed the earlier synthetic note after cross-tab logout, and the biography remained editable while saving. Setup now disables its fieldset through the request and unlocks after failure. The owner review and resume use the last saved input.
+
+Migration 007 holds anonymous starts for five minutes. The tab carries an opaque flow ID only. An HTTP-only browser key, the creating tab's flow ID and a successful session are required. The record is deleted on consumption, and existing setups take precedence. A signed-in start opens account access without importing a new note. Expired records are ineligible and cleaned on the next anonymous start. This local design still needs scheduled retention cleanup and production admission controls.
+
+Run tests/setup.mjs with GUEST_TEST=1 and a disposable sedani_preview database after migrations to exercise the HTTPS guest simulation via loopback interception. For tests/press.mjs set PRESS_PORT to a loopback production build with local login enabled and run the test with the same PostgreSQL settings. The test inspects the stored synthetic payload. No real guest identities or live services are involved.
+After correction, 20/20 production tests, typecheck, build, review, guest switch and owner denial, delayed failure and success, landing, setup and foundation passed locally. The HTTPS harness checks denial via a manual redirect to avoid following redirects outside its loopback interception.

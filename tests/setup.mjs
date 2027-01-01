@@ -40,6 +40,7 @@ try {
     ),
     executablePath: await c.executablePath(),
   });
+  if (process.env.GUEST_TEST) await (await import("./guest.mjs")).guest(b, db);
   const page = await (
     await b.newContext({ hasTouch: true, reducedMotion: "reduce" })
   ).newPage();
@@ -71,7 +72,34 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 800 });
   await page.getByLabel("Artist or studio name").fill("June North");
-  await page.getByText("Continue →").tap();
+  const bio = page.getByLabel("Biography");
+  await bio.fill("Accepted biography");
+  for (const fail of [true, false]) {
+    let release;
+    const gate = new Promise((r) => (release = r));
+    let signal;
+    const entered = new Promise((r) => (signal = r));
+    await page.route(
+      "**/setup?*",
+      async (route) => {
+        signal();
+        await gate;
+        if (fail) await route.abort();
+        else await route.continue();
+      },
+      { times: 1 },
+    );
+    await page.getByText("Continue →").tap();
+    await entered;
+    const frozen = await bio.isDisabled();
+    release();
+    assert.ok(frozen, "save must freeze edits");
+    if (fail) {
+      await page.getByRole("alert").waitFor();
+      assert.equal(await bio.inputValue(), "Accepted biography");
+      assert.ok(await bio.isEditable());
+    }
+  }
   assert.equal(
     await page.getByLabel("Creative brief").inputValue(),
     "An alpine exhibition",
@@ -86,9 +114,11 @@ try {
   await page.getByText("Continue →").click();
   await page.getByText("Sample · Three").click();
   await page.getByText("Review draft").click();
+  await page.getByText("Accepted biography").waitFor();
   await page.getByText("Create private draft").click();
   await page.waitForURL("**/canvas?w=**");
   await page.reload();
+  await page.getByText("Accepted biography").first().waitFor();
   await page.locator(".folio").getByText("June North").first().waitFor();
   assert.equal(await page.locator(".folio img").count(), 3);
   assert.deepEqual(errors, []);

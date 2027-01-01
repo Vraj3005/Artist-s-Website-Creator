@@ -6,6 +6,23 @@ import { redirect } from "next/navigation";
 import { database, record } from "../src/database";
 import { home, login, logout, rename, Denied } from "../src/identity";
 
+import { hold, consume } from "../src/handoff";
+import { preview } from "../src/sandbox";
+export async function begin(brief: string, id?: number) {
+  await assertLocal();
+  const jar = await cookies();
+  if (jar.has("studio") || process.env.SEDANI_LOCAL_LOGIN !== "enabled")
+    return null;
+  const { flow, key } = await hold(brief, id, jar.get("entry")?.value);
+  jar.set("entry", key, {
+    httpOnly: true,
+    secure: !!preview(),
+    sameSite: "strict",
+    path: "/",
+    maxAge: 300,
+  });
+  return flow;
+}
 export async function account(data: FormData) {
   let next = "/access";
   try {
@@ -13,6 +30,12 @@ export async function account(data: FormData) {
     const jar = await cookies();
     const token = jar.get("studio")?.value ?? "";
     const action = data.get("action");
+    async function complete(session?: string) {
+      const key = jar.get("entry")?.value;
+      jar.delete("entry");
+      if (key)
+        await consume(key, data.get("flow"), token ? undefined : session);
+    }
     if (action === "guest") {
       if (token) {
         let active = false;
@@ -25,6 +48,7 @@ export async function account(data: FormData) {
         if (active) throw new Denied();
       }
       const guest = await startSandbox(database());
+      await complete(guest.token);
       jar.set("studio", guest.token, {
         httpOnly: true,
         sameSite: "strict",
@@ -36,6 +60,7 @@ export async function account(data: FormData) {
     } else if (action === "login") {
       if (process.env.SEDANI_PREVIEW_ORIGIN) throw new Denied();
       const session = await login(database(), String(data.get("code")));
+      await complete(session);
       jar.set("studio", session, {
         httpOnly: true,
         sameSite: "strict",
@@ -44,6 +69,7 @@ export async function account(data: FormData) {
       });
     } else if (action === "logout") {
       await logout(database(), token);
+      await complete();
       jar.delete("studio");
     } else if (action === "rename") {
       await rename(

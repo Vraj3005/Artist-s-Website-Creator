@@ -28,16 +28,6 @@ export default function Welcome({
     [error, warn] = useState(""),
     [plan, review] = useState<Review | null>(null);
   const patch = (data: Partial<Preferences>) => set((s) => ({ ...s, ...data }));
-  useEffect(() => {
-    if (initial.current) return;
-    try {
-      const { brief, id } = JSON.parse(sessionStorage.press);
-      patch({
-        brief: typeof brief === "string" ? brief.slice(0, 320) : "",
-        reference: Number.isInteger(id) && id >= 0 && id < 12 ? id : null,
-      });
-    } catch {}
-  }, [initial]);
   const [locked, lock] = useState(false);
   useEffect(() => {
     const channel =
@@ -181,141 +171,152 @@ export default function Welcome({
               advance(p.step + 1);
             }}
           >
-            {p.step === 1 ? (
-              <>
-                <label>
-                  Artist or studio name
-                  <input
-                    required
-                    maxLength={100}
-                    pattern=".*\S.*"
-                    value={p.name}
-                    onChange={(e) => patch({ name: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Discipline
-                  <select
-                    value={p.discipline}
-                    onChange={(e) => patch({ discipline: e.target.value })}
-                  >
-                    {[
-                      "Painting",
-                      "Illustration",
-                      "Photography",
-                      "Fashion",
-                      "Graphic design",
-                      "Digital art",
-                      "3D",
-                      "Other",
-                    ].map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Biography (optional)
-                  <textarea
-                    maxLength={1200}
-                    value={p.bio}
-                    onChange={(e) => patch({ bio: e.target.value })}
-                  />
-                </label>
-              </>
-            ) : p.step === 2 ? (
-              <>
-                <label>
-                  Goal
-                  <select
-                    value={p.goal}
-                    onChange={(e) => patch({ goal: e.target.value })}
-                  >
-                    {[
-                      "Exhibit work",
-                      "Find commissions",
-                      "Build an archive",
-                    ].map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Creative brief
-                  <textarea
-                    maxLength={320}
-                    value={p.brief}
-                    onChange={(e) => patch({ brief: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Design reference
-                  <select
-                    value={p.reference ?? ""}
-                    onChange={(e) =>
-                      patch({
-                        reference:
-                          e.target.value === "" ? null : +e.target.value,
-                      })
-                    }
-                  >
-                    <option value="">No preference</option>
-                    {editions.map(([name], i) => (
-                      <option key={name} value={i}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <p>
-                  Reference only. Afterlight starts with a dark background. Your
-                  brief is a private note, not an AI prompt.
-                </p>
-              </>
-            ) : (
-              <>
-                {(["Conversation", "Manual", "Blank", "Sample"] as const).map(
-                  (route, i) => (
-                    <button
-                      key={route}
-                      type="button"
-                      aria-pressed={p.route === route}
-                      onClick={() => patch({ route })}
+            <fieldset
+              disabled={busy}
+              style={{
+                display: "grid",
+                gap: "1rem",
+                border: 0,
+                minWidth: 0,
+                padding: 0,
+              }}
+            >
+              {p.step === 1 ? (
+                <>
+                  <label>
+                    Artist or studio name
+                    <input
+                      required
+                      maxLength={100}
+                      pattern=".*\S.*"
+                      value={p.name}
+                      onChange={(e) => patch({ name: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Discipline
+                    <select
+                      value={p.discipline}
+                      onChange={(e) => patch({ discipline: e.target.value })}
                     >
-                      {route} ·{" "}
-                      {
-                        [
-                          "Start with local commands",
-                          "Use the inspector",
-                          "Empty home section",
-                          "Three synthetic prints",
-                        ][i]
+                      {[
+                        "Painting",
+                        "Illustration",
+                        "Photography",
+                        "Fashion",
+                        "Graphic design",
+                        "Digital art",
+                        "3D",
+                        "Other",
+                      ].map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Biography (optional)
+                    <textarea
+                      maxLength={1200}
+                      value={p.bio}
+                      onChange={(e) => patch({ bio: e.target.value })}
+                    />
+                  </label>
+                </>
+              ) : p.step === 2 ? (
+                <>
+                  <label>
+                    Goal
+                    <select
+                      value={p.goal}
+                      onChange={(e) => patch({ goal: e.target.value })}
+                    >
+                      {[
+                        "Exhibit work",
+                        "Find commissions",
+                        "Build an archive",
+                      ].map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Creative brief
+                    <textarea
+                      maxLength={320}
+                      value={p.brief}
+                      onChange={(e) => patch({ brief: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Design reference
+                    <select
+                      value={p.reference ?? ""}
+                      onChange={(e) =>
+                        patch({
+                          reference:
+                            e.target.value === "" ? null : +e.target.value,
+                        })
                       }
-                    </button>
-                  ),
+                    >
+                      <option value="">No preference</option>
+                      {editions.map(([name], i) => (
+                        <option key={name} value={i}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p>
+                    Reference only. Afterlight starts with a dark background.
+                    Your brief is a private note, not an AI prompt.
+                  </p>
+                </>
+              ) : (
+                <>
+                  {(["Conversation", "Manual", "Blank", "Sample"] as const).map(
+                    (route, i) => (
+                      <button
+                        key={route}
+                        type="button"
+                        aria-pressed={p.route === route}
+                        onClick={() => patch({ route })}
+                      >
+                        {route} ·{" "}
+                        {
+                          [
+                            "Start with local commands",
+                            "Use the inspector",
+                            "Empty home section",
+                            "Three synthetic prints",
+                          ][i]
+                        }
+                      </button>
+                    ),
+                  )}
+                </>
+              )}
+              <div>
+                {p.step > 1 && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => patch({ step: p.step - 1 })}
+                  >
+                    Back
+                  </button>
                 )}
-              </>
-            )}
-            <div>
-              {p.step > 1 && (
+                <button disabled={busy}>
+                  {p.step === 3 ? "Review draft" : "Continue →"}
+                </button>
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => patch({ step: p.step - 1 })}
+                  onClick={() => advance(p.step, true)}
                 >
-                  Back
+                  Save and exit
                 </button>
-              )}
-              <button disabled={busy}>
-                {p.step === 3 ? "Review draft" : "Continue →"}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => advance(p.step, true)}
-              >
-                Save and exit
-              </button>
-            </div>
+              </div>
+            </fieldset>
           </form>
         )}
       </div>

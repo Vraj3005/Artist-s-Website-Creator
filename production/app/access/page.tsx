@@ -1,4 +1,5 @@
 import "./access.css";
+import Handoff from "../handoff";
 import { preview } from "../../src/sandbox";
 import SessionButton from "../session-button";
 import { cookies } from "next/headers";
@@ -19,7 +20,7 @@ export default async function Home({
     ready =
       (
         await database().query(
-          "select 1 from migrations where name='006_setup.sql'",
+          "select 1 from migrations where name='007_handoff.sql'",
         )
       ).rowCount === 1;
     if (ready && token && enabled) info = await home(database(), token);
@@ -98,6 +99,7 @@ export default async function Home({
             </>
           ) : preview() ? (
             <form action={account}>
+              <Handoff />
               <p>
                 Explore a new private test workspace for this browser session.
                 Signing out ends access. Google sign-in is unavailable.
@@ -108,6 +110,7 @@ export default async function Home({
             </form>
           ) : (
             <form action={account}>
+              <Handoff />
               <p>
                 New artist? Request a local one-time code from the development
                 host. Google sign-in is unavailable.

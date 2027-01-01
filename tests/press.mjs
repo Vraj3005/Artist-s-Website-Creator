@@ -1,6 +1,21 @@
 import { chromium } from "playwright-core";
 import c from "@sparticuz/chromium";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { Client } = createRequire(
+  new URL("../production/package.json", import.meta.url),
+)("pg");
+const db = new Client();
+await db.connect();
+async function handoff(page) {
+  const key = await page.evaluate(() => sessionStorage.press);
+  const { brief, reference } = (
+    await db.query("select brief,reference from entry_notes where flow=$1", [
+      key,
+    ])
+  ).rows[0];
+  return reference === null ? { brief } : { brief, id: reference };
+}
 const url = "http://127.0.0.1:" + Number(process.env.PRESS_PORT || 8140);
 const browser = await chromium.launch({
   args: c.args.filter(
@@ -52,10 +67,7 @@ try {
   await page.getByLabel("Describe your portfolio").fill("A painter's journal");
   await page.keyboard.press("Enter");
   await page.waitForURL("**/access?new=1");
-  assert.equal(
-    await page.evaluate(() => JSON.parse(sessionStorage.press).brief),
-    "A painter's journal",
-  );
+  assert.equal((await handoff(page)).brief, "A painter's journal");
   assert.deepEqual(errors, []);
   await page.setViewportSize({ width: 1024, height: 800 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -79,12 +91,10 @@ try {
         })
         .click();
     await page.waitForURL("**/access?new=1");
-    assert.deepEqual(
-      await page.evaluate(() => JSON.parse(sessionStorage.press)),
-      id === 0 ? { brief, id } : { brief },
-    );
+    assert.deepEqual(await handoff(page), id === 0 ? { brief, id } : { brief });
   }
   console.log("Print Lab passed");
 } finally {
   await browser.close();
+  await db.end();
 }
