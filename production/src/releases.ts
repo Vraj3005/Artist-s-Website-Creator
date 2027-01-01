@@ -110,6 +110,15 @@ async function target(
     throw new Clarify();
   if ("art" in intent && state.withdrawn.includes(intent.art))
     throw new Conflict();
+  if (intent.type === "framing") {
+    const list = m?.pages
+      .flatMap((p) => p.sections)
+      .find((s) =>
+        s.placements.some((x) => x.id === intent.placement),
+      )?.placements;
+    const target = list?.find((x) => x.id === intent.placement);
+    if (!target || state.withdrawn.includes(target.art)) throw new Conflict();
+  }
   const document = prepare(m, intent);
   if (intent.type !== "withdraw" && isDeepStrictEqual(m, document))
     throw new NoChange();

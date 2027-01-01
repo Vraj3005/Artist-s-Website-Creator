@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { designs } from "../../src/appearance";
-import { editions } from "../editions";
+
+import { catalog, startingLayout, byReference } from "../editions";
 import { send } from "../canvas/actions";
 import type { Preferences, setup } from "../../src/setup";
 import type { Review } from "../../src/releases";
@@ -87,9 +87,12 @@ export default function Welcome({
                 setupVersion: saved.version,
                 name: p.name,
                 bio: p.bio,
-                design: designs[p.reference ?? 0] ?? designs[0],
-                sample: p.route === "Sample",
-                style: p.reference === 2 ? "night" : "paper",
+                design: startingLayout(p.reference).renderer,
+                sample:
+                  p.route === "Illustrator"
+                    ? "illustrator"
+                    : p.route === "Sample",
+                style: startingLayout(p.reference).defaults.style,
               },
             },
           },
@@ -262,41 +265,48 @@ export default function Welcome({
                       }
                     >
                       <option value="">No preference</option>
-                      {editions.map(([name], i) => (
+                      {catalog.map(({ name, reference: i, availability }) => (
                         <option key={name} value={i}>
-                          {name}
+                          {name} · {availability}
                         </option>
                       ))}
                     </select>
                   </label>
                   <p>
-                    Quiet Wall, Folio No. 1 and Afterlight are working layouts.
-                    Other references start with Quiet Wall. Your brief is a
-                    private note, not an AI prompt.
+                    Quiet Wall, Folio No. 1, Pixel Field and Afterlight are
+                    working layouts. Other references start with Quiet Wall.
+                    Your brief is a private note, not an AI prompt.
                   </p>
                 </>
               ) : (
                 <>
-                  {(["Conversation", "Manual", "Blank", "Sample"] as const).map(
-                    (route, i) => (
-                      <button
-                        key={route}
-                        type="button"
-                        aria-pressed={p.route === route}
-                        onClick={() => patch({ route })}
-                      >
-                        {route} ·{" "}
-                        {
-                          [
-                            "Start with local commands",
-                            "Use the inspector",
-                            "Empty home section",
-                            "Three synthetic prints",
-                          ][i]
-                        }
-                      </button>
-                    ),
-                  )}
+                  {(
+                    [
+                      "Conversation",
+                      "Manual",
+                      "Blank",
+                      "Sample",
+                      "Illustrator",
+                    ] as const
+                  ).map((route, i) => (
+                    <button
+                      key={route}
+                      type="button"
+                      aria-pressed={p.route === route}
+                      onClick={() => patch({ route })}
+                    >
+                      {route} ·{" "}
+                      {
+                        [
+                          "Start with local commands",
+                          "Use the inspector",
+                          "Empty home section",
+                          "Three synthetic prints",
+                          "Five original sample illustrations",
+                        ][i]
+                      }
+                    </button>
+                  ))}
                 </>
               )}
               <div>
@@ -327,7 +337,7 @@ export default function Welcome({
       <aside>
         <small>STUDIO / {p.discipline}</small>
         <img
-          src={"/press/" + (p.reference ?? 0) + ".webp"}
+          src={byReference(p.reference).cover}
           alt="Sample portfolio reference"
         />
         <h2>{p.name || "Your portfolio"}</h2>

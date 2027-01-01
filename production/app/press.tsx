@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { begin } from "./actions";
-import { editions } from "./editions";
+import { catalog, byReference } from "./editions";
 export function Start({ children }: { children: string }) {
   return (
     <a
@@ -100,18 +100,20 @@ export function Examples() {
         <small>02 / SAMPLE PORTFOLIOS</small>
         <h2>Find your format.</h2>
         <div className="covers">
-          {editions.slice(0, all ? 12 : 3).map(([name, discipline], i) => (
-            <button
-              key={name}
-              onClick={() => {
-                select(i);
-                dialog.current?.showModal();
-              }}
-            >
-              <img loading="lazy" src={"/press/" + i + ".webp"} alt="" />
-              {name} ↗ <small>{discipline}</small>
-            </button>
-          ))}
+          {catalog
+            .filter((e) => all || [0, 1, 2].includes(e.reference))
+            .map(({ name, discipline, reference: i }) => (
+              <button
+                key={name}
+                onClick={() => {
+                  select(i);
+                  dialog.current?.showModal();
+                }}
+              >
+                <img loading="lazy" src={"/press/" + i + ".webp"} alt="" />
+                {name} ↗ <small>{discipline}</small>
+              </button>
+            ))}
         </div>
         <button
           className="ink"
@@ -122,12 +124,12 @@ export function Examples() {
         </button>
         <dialog ref={dialog}>
           <button onClick={() => dialog.current?.close()}>Close ×</button>
-          <h2>{editions[id][0]}</h2>
+          <h2>{byReference(id).name}</h2>
           <img
             src={"/press/" + id + ".webp"}
-            alt={editions[id][1] + " portfolio"}
+            alt={byReference(id).discipline + " portfolio"}
           />
-          <p>{editions[id][2]} Sample preview only.</p>
+          <p>{byReference(id).description} Sample preview only.</p>
           <button
             className="ink"
             onClick={() => start(sessionStorageBrief(), id)}

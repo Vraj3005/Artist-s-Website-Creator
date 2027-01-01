@@ -13,13 +13,20 @@ function summary(
   plan: Review,
   base: Portfolio | null,
   released: Portfolio | null,
+  denied: string[],
 ) {
   const op = plan.intent;
   const model = plan.document;
   const pages = model.pages;
   const placements = pages.flatMap((p) =>
     p.sections.flatMap((s) =>
-      s.placements.map((x) => ({ ...x, name: p.title + " / " + s.title })),
+      s.placements
+        .filter((x) => !denied.includes(x.art))
+        .map((x, index) => ({
+          ...x,
+          position: index + 1,
+          name: p.title + " / " + s.title,
+        })),
     ),
   );
   const work = (id: string) => model.art.find((a) => a.id === id)?.title;
@@ -78,6 +85,23 @@ function summary(
         " only. Keep the original in Work."
       );
     }
+    case "framing":
+      return (
+        "This placement only · " +
+        placements.find((x) => x.id === op.placement)?.name +
+        " · Position " +
+        placements.find((x) => x.id === op.placement)?.position +
+        " · Caption" +
+        " · " +
+        (op.caption || "original title") +
+        " · " +
+        op.fit +
+        " (" +
+        op.x +
+        "%, " +
+        op.y +
+        "%). Work stays unchanged."
+      );
     case "crop":
       return (
         "One placement in " +
@@ -137,9 +161,11 @@ function ReviewDetails({
   plan,
   old,
   released,
+  denied,
 }: {
   plan: Review;
   old: Portfolio | null;
+  denied: string[];
   released: Portfolio | null;
 }) {
   const i = plan.intent;
@@ -151,7 +177,7 @@ function ReviewDetails({
         : null;
   return (
     <>
-      <p>{summary(plan, old, released)}</p>
+      <p>{summary(plan, old, released, denied)}</p>
       {(i.type === "publish" || i.type === "restore") && (
         <p>
           {plan.document.profile.design ?? "Original"} ·{" "}
@@ -183,7 +209,10 @@ function ReviewDetails({
                     );
                     return (
                       <p key={x.id}>
-                        {a?.title} · {a?.credit} ·{" "}
+                        {x.caption
+                          ? x.caption + " (" + a?.title + ")"
+                          : a?.title}{" "}
+                        · {a?.credit} ·{" "}
                         {x.fit === "cover" ? "Cropped" : "Uncropped"}
                       </p>
                     );
@@ -339,6 +368,10 @@ export default function Editor({
           const cmd = req.input.manual;
           const fields: Edits = {};
           switch (cmd.type) {
+            case "framing":
+              for (const k of ["caption", "position", "x", "y", "fit"] as const)
+                fields[`frame:${cmd.placement}:${k}`] = String(cmd[k]);
+              break;
             case "profile":
               fields.name = cmd.name;
               fields.bio = cmd.bio;
@@ -457,6 +490,7 @@ export default function Editor({
         "Use Quiet Wall",
         "Use Folio No. 1",
         "Use Afterlight",
+        "Use Pixel Field",
         ...studies
           .filter((a) => !draft.art.some((x) => x.asset === a.asset))
           .map((a) => "Add " + a.title + " to Work"),
@@ -508,6 +542,7 @@ export default function Editor({
       {room !== "Site" && !plan && !retry ? (
         <Rooms
           key={room}
+          workspace={w}
           initialPhone={mobileEntry}
           context={
             current
@@ -553,6 +588,7 @@ export default function Editor({
                   <ReviewDetails
                     plan={plan}
                     old={draft}
+                    denied={withdrawn}
                     released={studio.released}
                   />
                   {comparing && (
@@ -772,7 +808,7 @@ export default function Editor({
                 <div className="welcome">
                   <small>YOUR FIRST EXHIBITION / SAMPLE PRINTS</small>
                   <div>
-                    {studies.map((x) => (
+                    {studies.slice(0, 3).map((x) => (
                       <Print key={x.asset} {...x} />
                     ))}
                   </div>

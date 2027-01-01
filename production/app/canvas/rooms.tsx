@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Print, PortfolioView } from "./portfolio";
 import type { Studio } from "../../src/releases";
-import { designs } from "../../src/appearance";
-import { editions } from "../editions";
+import Library from "./library";
 import type { Intent } from "../../src/brief";
 const services = {
   Analytics:
@@ -27,6 +26,7 @@ export const rooms = [
   "Settings",
 ];
 export default function Rooms({
+  workspace,
   initialPhone,
   context,
   room,
@@ -38,6 +38,7 @@ export default function Rooms({
   disabled,
   notice,
 }: {
+  workspace: string;
   initialPhone: boolean;
   context: string;
   room: string;
@@ -79,6 +80,17 @@ export default function Rooms({
   ) : (
     <p>No draft yet. Open Site to create your first page.</p>
   );
+  if (room === "Templates")
+    return (
+      <Library
+        workspace={workspace}
+        draft={m}
+        denied={withdrawn}
+        manual={manual}
+        disabled={disabled}
+        move={move}
+      />
+    );
   return (
     <div className="rooms">
       <div className="roomTitle">
@@ -255,36 +267,6 @@ export default function Rooms({
           <p>Private draft · Actual size limited by your screen</p>
           {preview}
         </>
-      )}
-      {room === "Templates" && (
-        <div className="rack">
-          {editions.map(([name, field, caption], i) => (
-            <div key={name}>
-              <img
-                src={"/press/" + i + ".webp"}
-                alt={field + " sample"}
-                loading="lazy"
-              />
-              <h2>{name}</h2>
-              <small>
-                {field} · {i < 3 ? "Working layout" : "Preview only"}
-              </small>
-              {i < 3 && m && (
-                <button
-                  disabled={disabled || m.profile.design === name}
-                  onClick={() =>
-                    manual({ type: "template", design: designs[i] })
-                  }
-                >
-                  {m.profile.design === name
-                    ? "Current layout"
-                    : "Preview " + name}
-                </button>
-              )}
-              <p>{caption}</p>
-            </div>
-          ))}
-        </div>
       )}
       {room === "Inbox" && (
         <>

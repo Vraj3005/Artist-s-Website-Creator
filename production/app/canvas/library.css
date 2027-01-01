@@ -1,0 +1,233 @@
+.library {
+  padding: clamp(16px, 4vw, 70px) 5vw;
+  background: #f6f6ef;
+  min-height: 90vh;
+}
+.libLine,
+.refine,
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.libLine {
+  justify-content: space-between;
+  gap: 12px;
+}
+.library h1 {
+  font-size: clamp(2.55rem, 6.5vw, 7rem);
+  margin: 12px 0 16px;
+  line-height: 1;
+}
+.library .libLine > span,
+.library small {
+  font-size: 0.82rem;
+}
+.library button:not(.folio *) {
+  border-radius: 5px;
+  padding: 0.65rem 1rem;
+}
+.library button.compare {
+  padding: 1rem 1.6rem;
+  border-radius: 32px;
+}
+.refine {
+  padding: 1rem 0;
+  margin-top: 1.25rem;
+  border-top: 1px solid #ced6cc;
+}
+.refine input {
+  flex: 3 1 14rem;
+}
+.refine select {
+  flex: 1 1 8rem;
+}
+.library :is(select, input) {
+  background: white;
+  color: #154939;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.library :is(.refine, .segments, .edition) button:not(.folio *, .explore) {
+  background: transparent;
+  color: var(--pine);
+  border: 1px solid #afc1b4;
+}
+.library
+  :is(.refine, .segments, .edition)
+  button:is([aria-pressed="true"], :hover):not(.folio *, .explore) {
+  background: var(--lime);
+  border-color: var(--pine);
+}
+.library .segments button:not(.folio *) {
+  padding: 0.42rem 0.75rem;
+}
+.shelves,
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3vw 2vw;
+  margin: 1.6rem 0;
+}
+.edition {
+  min-width: 0;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #c5cfc4;
+}
+.edition > p {
+  font-size: 0.95rem;
+  margin: 0.6rem 0 1rem;
+}
+.edition h2 {
+  font:
+    normal clamp(2rem, 3vw, 3.2rem) / 1 Newsreader,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 0.5em 0 0.2em;
+}
+.edition .libLine button[aria-pressed] {
+  font: 1.45rem/1 system-ui;
+  padding: 0.4rem;
+  width: 44px;
+}
+.mount,
+.viewport {
+  position: relative;
+  background: #dde2db;
+  padding: 4%;
+  overflow: hidden;
+}
+.mount {
+  aspect-ratio: 1.45;
+}
+.proofWindow {
+  width: 100%;
+  overflow: clip;
+}
+.library .sheet {
+  max-width: none;
+  box-shadow: none;
+}
+.mount .explore {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: right;
+  display: grid;
+  justify-items: end;
+  align-items: end;
+}
+.mount .explore span {
+  padding: 0.5rem 0.85rem;
+  background: #123a31;
+  color: white;
+  border-radius: 30px;
+}
+.mount .explore:hover span {
+  background: var(--lime);
+  color: #103327;
+}
+.mount .explore:focus-visible {
+  outline-offset: -4px;
+}
+.reference img {
+  width: 100%;
+  display: block;
+}
+.comparison {
+  width: 97vw;
+  max-width: 1800px;
+  max-height: 96dvh;
+  color: var(--pine);
+  background: #f7f7ef;
+  padding: 1.6vw;
+  border: none;
+}
+.comparison::backdrop {
+  background: #102e28c9;
+}
+body:has(.comparison[open]) {
+  overflow: hidden;
+}
+.pairs {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0.6rem 0;
+}
+.pairs.dual {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.viewport {
+  overflow: auto;
+  height: 64dvh;
+  padding: 12px;
+  margin-top: 10px;
+}
+.comparison .reference {
+  max-width: 800px;
+  margin: auto;
+}
+.comparison .ab {
+  display: none;
+}
+@media (max-width: 800px) {
+  .shelves,
+  .pairs.dual {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison .ab {
+    display: flex;
+  }
+  .pairs .other {
+    display: none;
+  }
+  .library .segments button:not(.folio *) {
+    padding: 0.45rem;
+    font-size: 0.8rem;
+  }
+  .comparison {
+    padding: 12px;
+  }
+  .comparison > p {
+    font-size: 0.85rem;
+  }
+  .viewport {
+    padding: 4px;
+  }
+}
+.pairs .libLine select {
+  width: auto;
+  flex: 1 1 10rem;
+}
+.pairs .libLine b {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.editionTag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  font: 600 0.78rem system-ui;
+  background: var(--pine);
+  color: white;
+  padding: 4px 12px;
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .comparison .libLine select {
+    flex-basis: 8rem;
+  }
+  .comparison .libLine button {
+    padding: 0.5rem;
+  }
+  .comparison .libLine {
+    gap: 5px;
+  }
+  .comparison > p {
+    margin: 0.55rem 0;
+  }
+}

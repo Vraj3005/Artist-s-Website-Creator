@@ -593,3 +593,126 @@ body:has(.canvas) {
 .folio[data-face="Sans"] :is(.mast strong, h2, .hang, .bio) {
   font-family: system-ui;
 }
+.folio[data-design="Pixel Field"] {
+  padding: 3cqw;
+  font-family: system-ui;
+  --pixel: #253bef;
+}
+.folio.night[data-design="Pixel Field"] {
+  --pixel: #dff964;
+}
+.folio[data-design="Pixel Field"] .mast {
+  align-items: center;
+  border: 0;
+  padding-block: 1cqw;
+}
+.folio[data-design="Pixel Field"] .mast strong {
+  font: 900 clamp(1.5rem, 7cqw, 6rem) / 1 system-ui;
+  letter-spacing: -0.075em;
+}
+.folio[data-design="Pixel Field"] .mast strong:before {
+  content: "✳";
+  color: var(--pixel);
+  padding-right: 0.12em;
+}
+.folio[data-design="Pixel Field"] .folioTitle {
+  background: var(--pixel);
+  color: white;
+  padding: 0.5rem;
+  margin: 2cqw 0;
+  font-weight: bold;
+}
+.folio.night[data-design="Pixel Field"] .folioTitle {
+  color: #171719;
+}
+.folio[data-design="Pixel Field"] h2 {
+  font: bold clamp(1rem, 2.4cqw, 2rem) / 1.2 monospace;
+  letter-spacing: -0.04em;
+  margin: 3cqw 0 2cqw;
+}
+.folio[data-design="Pixel Field"] .hang {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2cqw 1cqw;
+  counter-reset: frame;
+}
+.folio[data-design="Pixel Field"] .artButton {
+  counter-increment: frame;
+  margin: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.folio[data-design="Pixel Field"] .artButton strong {
+  font-size: clamp(0.875rem, 1.6cqw, 1.2rem);
+  letter-spacing: -0.03em;
+}
+.folio[data-design="Pixel Field"] .artButton strong:before {
+  content: counter(frame, decimal-leading-zero) " / ";
+  font-family: monospace;
+  color: var(--pixel);
+}
+.folio[data-design="Pixel Field"] .mat {
+  aspect-ratio: 1;
+  background: #fbb7ce;
+  margin-bottom: 0.45rem;
+}
+.folio[data-design="Pixel Field"] :nth-child(3n + 2) > .mat {
+  background: #9ecdfc;
+}
+.folio[data-design="Pixel Field"] :nth-child(3n + 3) > .mat {
+  background: #ffdb53;
+}
+.folio[data-design="Pixel Field"] .artButton span {
+  display: none;
+}
+.folio[data-design="Pixel Field"] .artButton:first-child:not(:only-child) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.folio .pixelDetail {
+  width: min(94vw, 680px);
+  background: #191921;
+  color: white;
+  border: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pixelDetail::backdrop {
+  background: #080812d9;
+}
+.folio .pixelDetail img {
+  width: 100%;
+  height: 55dvh;
+  object-fit: contain;
+  display: block;
+  margin: 1rem auto;
+}
+.folio .pixelDetail button {
+  background: white;
+  color: #171719;
+}
+@container (max-width:520px) {
+  .folio[data-design="Pixel Field"] .hang {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5cqw 2cqw;
+  }
+}
+
+.controls .frameControls {
+  background: #f2f5ec;
+  padding: 1rem;
+  border-left: 4px solid var(--pine);
+  gap: 0.75rem;
+}
+.controls .frameControls label {
+  width: 100%;
+}
+.controls .frameControls input[type="range"] {
+  accent-color: var(--pine);
+}
+.controls .frameControls small {
+  line-height: 1.45;
+}

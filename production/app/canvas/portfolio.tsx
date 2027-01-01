@@ -1,3 +1,4 @@
+import { useState, useId, useRef } from "react";
 import type { Portfolio } from "../../src/model";
 type Art = Portfolio["art"][number];
 export function Print({
@@ -29,12 +30,28 @@ export function PortfolioView({
   model,
   denied,
   choose,
+  thumbnail = false,
 }: {
   model: Portfolio;
   denied: string[];
+  thumbnail?: boolean;
   choose?: (id: string) => void;
 }) {
   const { profile, pages } = model;
+  const prefix = useId();
+  const pixel = profile.design === "Pixel Field";
+  const box = useRef<HTMLDialogElement>(null);
+  const [active, select] = useState("");
+  const visible = pages
+    .flatMap((p) => p.sections.flatMap((s) => s.placements))
+    .filter((p) => !denied.includes(p.art));
+  const index = visible.findIndex((p) => p.id === active);
+  const current = visible[index];
+  const detail = current && model.art.find((a) => a.id === current.art);
+  function step(n: number) {
+    select(visible[(index + n + visible.length) % visible.length].id);
+  }
+
   return (
     <article
       data-design={profile.design}
@@ -43,9 +60,9 @@ export function PortfolioView({
     >
       <div className="mast">
         <strong>{profile.name}</strong>
-        <nav aria-label="Website pages">
+        <nav aria-label={(profile.design ?? "Portfolio") + " website pages"}>
           {pages.map((p) => (
-            <a href={"#p" + p.id} key={p.id}>
+            <a href={"#" + prefix + p.id} key={p.id}>
               {p.title}
             </a>
           ))}
@@ -53,7 +70,7 @@ export function PortfolioView({
       </div>
       {profile.bio && <p className="bio">{profile.bio}</p>}
       {pages.map((p) => (
-        <div key={p.id} id={"p" + p.id} className="folioPage">
+        <div key={p.id} id={prefix + p.id} className="folioPage">
           <p className="folioTitle">{p.title}</p>
           {p.sections.map((s) => (
             <div key={s.id}>
@@ -78,21 +95,30 @@ export function PortfolioView({
                           } as React.CSSProperties
                         }
                       >
-                        <Print {...a} large />
+                        <Print {...a} large={!thumbnail} />
                       </div>
-                      <strong>{a.title}</strong>
+                      <strong>{item.caption || a.title}</strong>
                       <span>
                         {a.medium} · {a.credit}
                       </span>
                       {a.description && <span>{a.description}</span>}
                     </>
                   );
-                  return choose ? (
+                  return choose || pixel ? (
                     <button
                       key={item.id}
                       className="artButton"
-                      onClick={() => choose(item.id)}
-                      aria-label={"Edit placement of " + a.title}
+                      onClick={() => {
+                        if (choose) choose(item.id);
+                        else {
+                          select(item.id);
+                          box.current?.showModal();
+                        }
+                      }}
+                      aria-label={
+                        (choose ? "Edit placement of " : "View ") +
+                        (item.caption || a.title)
+                      }
                     >
                       {label}
                     </button>
@@ -105,6 +131,35 @@ export function PortfolioView({
           ))}
         </div>
       ))}
+      {pixel && !choose && !thumbnail && (
+        <dialog
+          ref={box}
+          className="pixelDetail"
+          aria-label="Artwork detail"
+          onClose={() => select("")}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") step(-1);
+            if (e.key === "ArrowRight") step(1);
+          }}
+        >
+          <button onClick={() => box.current?.close()}>Close ×</button>
+          {detail && (
+            <>
+              <Print {...detail} large />
+              <strong>{current.caption || detail.title}</strong>
+              <p>
+                {detail.medium} · {detail.credit}
+              </p>
+              <p>{detail.description}</p>
+              <div aria-live="polite">
+                <button onClick={() => step(-1)}>← Previous</button> {index + 1}{" "}
+                / {visible.length}{" "}
+                <button onClick={() => step(1)}>Next →</button>
+              </div>
+            </>
+          )}
+        </dialog>
+      )}
     </article>
   );
 }

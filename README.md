@@ -1,5 +1,7 @@
 # Sedani · Artist website studies
 
+[Phase 14A · Template journey, screenshots and checks](docs/Phase_14A.md)
+
 ## Artist studio · Phase 13
 
 [Print Lab](docs/Phase_13A.md) → [Setup](docs/Phase_13B.md) → [Workspace](docs/Phase_13C.md) → [Templates and recovery](docs/Phase_13D.md)
