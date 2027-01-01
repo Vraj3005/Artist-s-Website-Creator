@@ -173,6 +173,8 @@ let s = JSON.parse(localStorage.getItem(key) || "null") || initial(),
   notice = "",
   fail = false,
   stale = false,
+  pendingSecurity = null,
+  exportAllowed = false,
   range = "7 days",
   tone = localStorage.tone || "System",
   staff = "",
@@ -273,7 +275,7 @@ function persist() {
   }
   try {
     let old = JSON.parse(localStorage.getItem(key));
-    if (old && old.serial !== s.serial) {
+    if ((old?.serial ?? 0) !== s.serial) {
       stale = true;
       saved = false;
       return false;
@@ -287,14 +289,61 @@ function persist() {
     return false;
   }
 }
+function invalidateSession() {
+  review = null;
+  attempt++;
+  loading = false;
+  dlg.close();
+  dlg.replaceChildren();
+  toast("");
+}
 onstorage = (e) => {
-  if (e.key === key) {
-    stale = true;
-    review = null;
-    dlg.close();
-    render();
+  if (e.storageArea !== localStorage || (e.key !== key && e.key !== null))
+    return;
+  stale = true;
+  exportAllowed = false;
+  try {
+    const current = JSON.parse(localStorage.getItem(key));
+    exportAllowed = !!(
+      s.owner &&
+      s.auth &&
+      current?.auth &&
+      current.owner &&
+      !current.deleted
+    );
+  } catch {
+    /* No readable authority. Hide the old session. */
   }
+  invalidateSession();
+  render();
 };
+
+// Save the entire security change together. Never show a success surface on failure.
+function endAccess(kind, retry = false) {
+  invalidateSession();
+  const signingOut = kind !== "revoke";
+  pendingSecurity = kind;
+  const previous = s;
+  s = {
+    ...previous,
+    pair: false,
+    proposal: previous.proposal?.phone ? null : previous.proposal,
+    online: retry || previous.online,
+    activity: [
+      signingOut ? "Session ended" : "Phone revoked",
+      ...previous.activity,
+    ],
+  };
+  if (signingOut) {
+    s.auth = false;
+    s.grant = 0;
+  }
+  if (persist()) {
+    pendingSecurity = null;
+    notice = signingOut ? "Session ended" : "Phone revoked";
+  } else s = previous;
+  render();
+}
 function event(t) {
   s.events.unshift(t);
   s.events.length = Math.min(40, s.events.length);
@@ -485,6 +534,33 @@ function nav() {
   scrollTo(0, 0);
 }
 function render() {
+  if (stale || pendingSecurity) {
+    review = null;
+    const operation =
+      pendingSecurity === "revoke" ? "Phone revocation" : "Sign-out";
+    root.innerHTML =
+      '<main class="product"><h1>Session paused</h1>' +
+      (pendingSecurity
+        ? warn(
+            operation +
+              " not saved. Access may still be active. " +
+              (stale
+                ? "Reload and repeat the action."
+                : "Retry before leaving."),
+          )
+        : "") +
+      (stale
+        ? warn(
+            "Storage changed. This preview is hidden. Reload the latest saved session.",
+          ) +
+          row(
+            exportAllowed && !saved ? b("export", "Export unsaved copy") : "",
+            b("reload", "Reload latest"),
+          )
+        : main("retrySecurity", "Reconnect and retry")) +
+      "</main>";
+    return;
+  }
   if (!page()) p = 0;
   if (!item()) l = 0;
   if (s.deleted || !s.auth || route === "Start") {
@@ -559,13 +635,10 @@ function render() {
       b("go:Account", s.owner ? "Owner" : "Viewer"),
     ) +
     "</div>" +
-    (stale
-      ? warn("Another tab saved. Export this copy before reloading.") +
-        row(b("export", "Export local"), b("reload", "Reload latest"))
-      : !saved
-        ? warn("Unsaved in this tab. Reconnect or export before closing.") +
-          row(b("retrySave", "Retry save"), b("export", "Export"))
-        : "") +
+    (!saved
+      ? warn("Unsaved in this tab. Reconnect or export before closing.") +
+        row(b("retrySave", "Retry save"), b("export", "Export"))
+      : "") +
     (notice ? warn(notice) : "") +
     views[route]() +
     '</main><div class="mobile">' +
@@ -1880,6 +1953,15 @@ function download(data) {
 function action(a) {
   let [k, v, t] = a.split(":"),
     n = +v;
+  if (stale) {
+    if (k === "reload") return location.reload();
+    if (k === "export" && exportAllowed && !saved) return download(s);
+    return;
+  }
+  if (pendingSecurity) {
+    if (k === "retrySecurity") return endAccess(pendingSecurity, true);
+    return;
+  }
   if (k === "close") return dlg.close();
   if (k === "go") {
     dlg.close();
@@ -2010,15 +2092,7 @@ function action(a) {
     s.admin.push("Incident acknowledged");
   if (k === "offline" || k === "retrySave")
     s.online = k === "retrySave" || !s.online;
-  if (k === "logout" || k === "end") {
-    s.auth = false;
-    if (s.proposal?.phone) s.proposal = null;
-    s.pair = false;
-    if (s.proposal?.phone) s.proposal = null;
-    s.grant = 0;
-    review = null;
-    notice = "Session ended";
-  }
+  if (["logout", "end", "revoke"].includes(k)) return endAccess(k);
   if (k === "delete")
     return dialog(
       warn("Erase this browser sample and all local drafts? Export first.") +
@@ -2105,12 +2179,6 @@ function action(a) {
   if (k === "pair") {
     s.pair = true;
     s.activity.unshift("Phone verified");
-  }
-  if (k === "revoke") {
-    s.pair = false;
-    review = null;
-    if (s.proposal?.phone) s.proposal = null;
-    s.activity.unshift("Phone revoked");
   }
   if (k === "device") {
     review = null;
