@@ -63,3 +63,28 @@ assert.equal(run({ number: 2, id: 99 }), "triage");
 assert.equal(run({ number: 2, id: 100 }), "ignore");
 assert.equal(run({ number: 1 }), "ignore");
 console.log("5 Phase 11D PR assertions passed");
+// IDs here are test doubles. The authenticated watcher pins the real PR after creation.
+p.phase = "11E";
+p.pr = pr.number = 78901;
+assert.equal(run({ number: p.pr, id: 110 }), "ignore");
+pr.branch = "phase-11e-experience-validation";
+for (const invalid of [
+  { appId: 1 },
+  { authorId: 0 },
+  { verified: false },
+  { edited: true },
+  { number: 2 },
+  { body: "[SEDANI-REVIEW] " + "e".repeat(40) + "\nREADY" },
+]) {
+  assert.equal(run({ number: p.pr, id: 111, ...invalid }), "ignore");
+}
+pr.base = "phase-11d-artist-templates";
+assert.equal(run({ number: p.pr, id: 112 }), "ignore");
+pr.base = "main";
+assert.equal(run({ number: p.pr, id: 113 }), "triage");
+assert.equal(run({ number: p.pr, id: 114 }), "ignore");
+pr.sha = "e".repeat(40);
+assert.equal(run({ number: p.pr, id: 115 }), "triage");
+pr.sha = "f".repeat(40);
+assert.equal(run({ number: p.pr, id: 116 }), "hold");
+console.log("12 Phase 11E assertions passed");

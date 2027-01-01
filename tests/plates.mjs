@@ -2,7 +2,7 @@
 import sharp from "sharp";
 import { writeFileSync } from "node:fs";
 const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
-for (let k = 0; k < 12; k++)
+for (let k = process.argv.includes("--rooms") ? 11 : 0; k < 12; k++)
   for (let v = 0; v < 5; v++) {
     let seed = 100 + k * 50 + v,
       rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -237,6 +237,37 @@ for (let k = 0; k < 12; k++)
         e(630, 645, 64, 100, shade) +
         r(589, 513, 79, 97, shade),
     ][k]();
+    if (k === 11 && v > 0) {
+      const wall = r(0, 0, 900, 1080, "#e3c7a8") + r(0, 844, 900, 236, shade);
+      fig = [
+        null,
+        wall +
+          r(450, 0, 5, 355, ink) +
+          e(450, 354, 215, 71, metal) +
+          r(340, 700, 218, 277, "#522618") +
+          e(450, 691, 396, 83, shade) +
+          e(445, 662, 99, 46, "#f3e1bd"),
+        wall +
+          r(160, 55, 568, 675, sky) +
+          r(220, 54, 16, 673, cream) +
+          p("M0 1080L280 725H728L580 1080", cream) +
+          r(83, 722, 744, 174, "#694027") +
+          r(73, 672, 766, 82, "#eee3bd") +
+          e(320, 600, 90, 97, "#b86745"),
+        wall +
+          r(0, 180, 900, 783, shade) +
+          many(37, (i) => r(25 * i, 190, 15, 748, "#693920")) +
+          r(0, 556, 900, 10, ink) +
+          e(674, 393, 51, 51, metal) +
+          e(674, 699, 51, 51, metal),
+        r(0, 0, 900, 1080, "#d19a6d") +
+          e(432, 613, 384, 413, "#943c27") +
+          r(70, 71, 480, 437, shade) +
+          r(332, 116, 536, 524, "#f7e7cd") +
+          many(133, (i) => r(332, 116 + 4 * i, 535, 1, "#bba793")) +
+          e(633, 750, 113, 116, metal),
+      ][v];
+    }
     let svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1080"><defs>' +
       [

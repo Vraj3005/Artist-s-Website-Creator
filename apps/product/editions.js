@@ -189,6 +189,32 @@ export function sample(m, k) {
     medium,
     description: desc,
   }));
+  if (k === 11) {
+    m.groups[1].name = "Surface studies";
+    m.art.forEach((x, i) => {
+      x.title = [
+        "Casa Ocre",
+        "Dining alcove",
+        "Window seat",
+        "Joinery",
+        "Clay & linen",
+      ][i];
+      x.alt = [
+        "Sunlit arch with a turned vase",
+        "Round table beneath a brass pendant",
+        "Low bench under a tall window",
+        "Detail of a ribbed timber cabinet",
+        "Terracotta and cream material samples",
+      ][i];
+      x.description = [
+        "A warm plaster shell opens onto the terrace.",
+        "A single pendant marks the dining space.",
+        "A built-in seat gathers the afternoon light.",
+        "Vertical oak battens wrap the drawers.",
+        "A palette of warm clay, linen and walnut.",
+      ][i];
+    });
+  }
   return m;
 }
 const num = (n) => String(n + 1).padStart(2, "0");
@@ -242,8 +268,17 @@ export function reader(visible, src) {
         if (!url) return "<span>Media unavailable</span>";
         const small = url.startsWith("../../prototypes/")
           ? "../studio/proofs/" + url.split("/").pop().replace(".jpg", ".webp")
-          : url;
-        return `<img class="${cl}" src="${h(eager ? url : small)}" alt="${h(a.alt || a.title)}" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
+          : sample
+            ? url.replace("plates/", "thumbs/")
+            : url;
+        const responsive =
+          cl === "heroArt" && small !== url
+            ? `srcset="${h(small)} 1x" media="(max-width:540px)"`
+            : "";
+        const tag = `<img class="${cl}" src="${h(eager ? url : small)}" alt="${h(a.alt || a.title)}" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
+        return responsive
+          ? `<picture><source ${responsive}>${tag}</picture>`
+          : tag;
       };
     const tile = (n, i = 0, mode = "detail") =>
       btn(
@@ -378,6 +413,17 @@ export function reader(visible, src) {
           head(label) +
           "<b>STILL REEL / SIMULATION</b></div>" +
           frame +
+          (list.length > 1
+            ? '<label class="scrub">Frame ' +
+              count +
+              '<input aria-label="Scrub still sequence" type="range" min="0" max="' +
+              (list.length - 1) +
+              '" value="' +
+              i +
+              '" data-reel="' +
+              list.join(",") +
+              '"></label>'
+            : "") +
           strip +
           '<div class="line">' +
           turn +
@@ -388,6 +434,9 @@ export function reader(visible, src) {
           "<aside>" +
           text(a.medium) +
           head(label) +
+          "<p>" +
+          h(a.description || "") +
+          "</p>" +
           pair +
           "<p>" +
           turn +
@@ -486,11 +535,11 @@ export function reader(visible, src) {
   return {
     view,
     clear: () => sessions.clear(),
-    turn(el) {
+    turn(el, request = el.dataset.turn) {
       const box = el.closest("[data-ed]"),
         c = sessions.get(+box.dataset.ed);
       if (!c) return;
-      const [kind, i] = el.dataset.turn.split(":");
+      const [kind, i] = request.split(":");
       if (kind === "pick") {
         c.pick = +i;
         c.anchor = el.closest("[data-anchor]").dataset.anchor;
@@ -503,7 +552,9 @@ export function reader(visible, src) {
         const selected = [...box.querySelectorAll("[data-anchor]")].find(
           (x) => x.dataset.anchor === c.anchor,
         );
-        selected?.querySelector(".mount")?.focus({ preventScroll: true });
+        selected
+          ?.querySelector(el.dataset.reel ? ".scrub input" : ".mount")
+          ?.focus({ preventScroll: true });
       }
     },
   };

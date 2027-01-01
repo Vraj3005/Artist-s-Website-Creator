@@ -724,3 +724,90 @@ main:has(> .edition) {
   padding: 14px 0;
   cursor: pointer;
 }
+
+.study {
+  max-width: 1500px;
+  padding-top: 5vw;
+}
+.study h1 {
+  max-width: 15em;
+  line-height: 0.99;
+  font: 400 clamp(42px, 7vw, 116px) / 0.95 News;
+  letter-spacing: -0.055em;
+}
+.study #catalog h2 {
+  font: 400 28px News;
+  margin: 16px 0 4px;
+}
+.study #catalog a {
+  text-decoration: none;
+}
+.study #catalog img {
+  width: 100%;
+}
+.exposure {
+  margin: 16px 0;
+  padding: 16px;
+  border-left: 3px solid var(--brand);
+  background: var(--panel);
+  color: var(--ink);
+}
+.chat .transcript p.answer {
+  color: var(--ink);
+  background: var(--panel);
+  border-inline-start: 2px solid var(--brand);
+  border-radius: 0;
+}
+.chat .transcript p.mine {
+  background: var(--brand);
+  color: var(--contrast);
+  margin-left: 8%;
+  border-radius: 14px 14px 2px 14px;
+}
+.chat .transcript {
+  max-height: 48vh;
+  overflow: auto;
+  padding: 4px;
+}
+.chat .commands summary {
+  font: 13px Plex;
+  cursor: pointer;
+}
+.chat .commands {
+  border-top: 1px solid var(--edge);
+}
+.edition .scrub {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 0;
+  color: inherit;
+  font: 14px Plex;
+}
+.edition .scrub input {
+  width: auto;
+  flex: 1;
+  accent-color: currentColor;
+  min-height: 44px;
+  background: transparent;
+}
+.e11 .lead aside p {
+  max-width: 32ch;
+  line-height: 1.55;
+}
+@media (max-width: 660px) {
+  .chat .transcript {
+    max-height: 36svh;
+  }
+  .phone .proof {
+    grid-row: 1;
+  }
+  .study .row button {
+    min-height: 46px;
+  }
+}
+@media (max-width: 640px) {
+  #shell > header .tools button:not(:last-child) {
+    display: flex;
+  }
+}

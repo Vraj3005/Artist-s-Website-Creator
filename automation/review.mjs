@@ -5,7 +5,9 @@ export function inspect(db, policy, event, pr) {
   if (
     !policy.reviewer ||
     !policy.app ||
-    !policy.pr ||
+    !Number.isSafeInteger(policy.pr) ||
+    policy.pr < 1 ||
+    !["11C", "11D", "11E"].includes(policy.phase ?? "11C") ||
     !event.verified ||
     pr.state !== "open" ||
     pr.repo !== repo ||
@@ -14,9 +16,11 @@ export function inspect(db, policy, event, pr) {
     event.number !== policy.pr ||
     pr.headRepo !== repo ||
     pr.branch !==
-      (policy.phase === "11D"
-        ? "phase-11d-artist-templates"
-        : "phase-11c-product-experience") ||
+      (policy.phase === "11E"
+        ? "phase-11e-experience-validation"
+        : policy.phase === "11D"
+          ? "phase-11d-artist-templates"
+          : "phase-11c-product-experience") ||
     pr.base !== "main" ||
     (policy.phase === "11D" && pr.number !== 2) ||
     event.authorId !== policy.reviewer ||

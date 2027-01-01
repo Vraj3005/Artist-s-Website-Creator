@@ -13,6 +13,12 @@ const types = {
   md: "text/markdown; charset=utf-8",
 };
 const server = http.createServer((req, res) => {
+  if (req.url === "/" && process.argv[3] === "study") {
+    res.writeHead(302, {
+      Location: "/prototypes/phase-11a2/site/a.html?study=1",
+    });
+    return res.end();
+  }
   if (req.url === "/" && process.argv[3] === "editions") {
     res.writeHead(302, { Location: "/apps/product/#Templates" });
     return res.end();

@@ -5,9 +5,11 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node serve.mjs",
-    "test": "node tests/review.mjs && node tests/privacy.mjs && node tests/product.mjs && node tests/run.mjs",
+    "test": "node tests/release.mjs && node tests/review.mjs && node tests/privacy.mjs && node tests/product.mjs && node tests/run.mjs",
     "product": "node tests/product.mjs",
-    "editions": "node tests/impact.mjs && node tests/switches.mjs && node tests/edge.mjs && node tests/editions.mjs"
+    "editions": "node tests/impact.mjs && node tests/switches.mjs && node tests/edge.mjs && node tests/editions.mjs",
+    "experience": "node tests/landing.mjs && node tests/briefs.mjs && node tests/study.mjs && node tests/experience.mjs && node tests/lab.mjs",
+    "study": "node serve.mjs 8037 study"
   },
   "devDependencies": {
     "@sparticuz/chromium": "158.0.1",
