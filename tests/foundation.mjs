@@ -43,7 +43,7 @@ try {
   const page = await (
     await b.newContext({ hasTouch: true, reducedMotion: "reduce" })
   ).newPage();
-  await page.goto(url);
+  await page.goto(url + "/access");
   await page
     .getByRole("status")
     .getByText(/Database connected/)
@@ -83,7 +83,7 @@ try {
   const other = await page.context().newPage();
   await other.goto(page.url());
   await other.getByText("View test release").click();
-  await page.goto(url);
+  await page.goto(url + "/access");
   await page.getByText("Sign out").click();
   await other.getByText("Reload workspace").waitFor({ timeout: 5000 });
   await other.reload();

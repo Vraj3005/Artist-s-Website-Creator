@@ -88,9 +88,11 @@ assert.equal(run({ number: p.pr, id: 115 }), "triage");
 pr.sha = "f".repeat(40);
 assert.equal(run({ number: p.pr, id: 116 }), "hold");
 console.log("12 Phase 11E assertions passed");
-for (const phase of ["12A", "12B", "12C", "12D"]) {
+for (const phase of ["12A", "12B", "12C", "12D", "13A", "13B", "13C", "13D"]) {
   p.phase = phase;
-  pr.branch = phase === "12A" ? "phase-12" : "phase-" + phase.toLowerCase();
+  pr.branch = phase.endsWith("A")
+    ? "phase-" + phase.slice(0, 2)
+    : "phase-" + phase.toLowerCase();
   p.baseSha = pr.baseSha = "1".repeat(40);
   for (const terminal of ["READY", "DECISION"]) {
     db = new DatabaseSync(":memory:");
@@ -103,7 +105,9 @@ for (const phase of ["12A", "12B", "12C", "12D"]) {
           "\n" +
           status +
           "\nReviewed base " +
-          pr.baseSha,
+          pr.baseSha +
+          "\nStanding merge authorized for Phase " +
+          p.phase,
         ...opts,
       });
     p.headSha = pr.sha = "2".repeat(40);
@@ -133,7 +137,7 @@ for (const phase of ["12A", "12B", "12C", "12D"]) {
   }
 }
 console.log(
-  "12A–D review gates passed including both terminal paths after two fixes",
+  "12A–D and 13A–D review gates passed including both terminal paths after two fixes",
 );
 for (const newline of ["\n", "\r\n"]) {
   db = new DatabaseSync(":memory:");
@@ -145,7 +149,7 @@ for (const newline of ["\n", "\r\n"]) {
         "[SEDANI-REVIEW] " + pr.sha,
         "READY",
         ...lines,
-        "Standing merge authorized.",
+        "Standing merge authorized for Phase " + p.phase,
       ].join(newline),
     });
   for (const bad of [
