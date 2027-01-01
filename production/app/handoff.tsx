@@ -1,12 +1,31 @@
 "use client";
-import { useEffect, useState } from "react";
-export default function Handoff() {
-  const [flow, set] = useState("");
+import { useEffect, useState, type ReactNode } from "react";
+export default function Handoff({ children }: { children: ReactNode }) {
+  const [flow, set] = useState<string | null>(null);
   useEffect(() => {
     try {
-      if (location.search === "?new=1")
-        set(sessionStorage.getItem("press") ?? "");
-    } catch {}
+      set(
+        new URLSearchParams(location.search).has("new")
+          ? (sessionStorage.getItem("press") ?? "")
+          : "",
+      );
+    } catch {
+      set("");
+    }
   }, []);
-  return <input type="hidden" name="flow" value={flow} />;
+  return (
+    <fieldset
+      disabled={flow === null}
+      style={{
+        border: 0,
+        padding: 0,
+        minWidth: 0,
+        display: "grid",
+        gap: "1rem",
+      }}
+    >
+      <input type="hidden" name="flow" value={flow ?? ""} />
+      {children}
+    </fieldset>
+  );
 }

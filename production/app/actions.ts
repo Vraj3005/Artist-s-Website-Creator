@@ -6,7 +6,13 @@ import { redirect } from "next/navigation";
 import { database, record } from "../src/database";
 import { home, login, logout, rename, Denied } from "../src/identity";
 
-import { hold, consume } from "../src/handoff";
+import {
+  hold,
+  consume,
+  checkStart,
+  invalidate,
+  Superseded,
+} from "../src/handoff";
 import { preview } from "../src/sandbox";
 export async function begin(brief: string, id?: number) {
   await assertLocal();
@@ -30,11 +36,17 @@ export async function account(data: FormData) {
     const jar = await cookies();
     const token = jar.get("studio")?.value ?? "";
     const action = data.get("action");
-    async function complete(session?: string) {
-      const key = jar.get("entry")?.value;
-      jar.delete("entry");
-      if (key)
-        await consume(key, data.get("flow"), token ? undefined : session);
+    const key = jar.get("entry")?.value;
+    const start =
+      action === "login" || action === "guest"
+        ? await checkStart(key, data.get("flow"))
+        : null;
+    if (start && token) throw new Superseded();
+    async function complete(session: string) {
+      if (start) {
+        await consume(start, session);
+        jar.delete("entry");
+      }
     }
     if (action === "guest") {
       if (token) {
@@ -69,7 +81,10 @@ export async function account(data: FormData) {
       });
     } else if (action === "logout") {
       await logout(database(), token);
-      await complete();
+      if (key) {
+        await invalidate(key);
+        jar.delete("entry");
+      }
       jar.delete("studio");
     } else if (action === "rename") {
       await rename(
@@ -80,8 +95,11 @@ export async function account(data: FormData) {
       );
     } else throw new Denied();
   } catch (e) {
-    if (!(e instanceof Denied)) record("operation-error");
-    next = "/access?failed=1";
+    if (e instanceof Superseded) next = "/access?restart=1";
+    else {
+      if (!(e instanceof Denied)) record("operation-error");
+      next = data.get("flow") ? "/access?new=1&failed=1" : "/access?failed=1";
+    }
   }
   redirect(next);
 }

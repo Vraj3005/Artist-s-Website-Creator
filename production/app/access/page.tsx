@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ failed?: string }>;
+  searchParams: Promise<{ failed?: string; restart?: string }>;
 }) {
   const token = (await cookies()).get("studio")?.value;
   let ready = false,
@@ -45,6 +45,12 @@ export default async function Home({
             ? "Database connected · Synthetic work only"
             : "Storage unavailable. Check local configuration and migrations."}
         </p>
+        {(await searchParams).restart && (
+          <p role="alert">
+            This start expired or another tab has a newer start. Continue in
+            that tab or <a href="/">restart in Print Lab</a>.
+          </p>
+        )}
         {(await searchParams).failed && (
           <p role="alert">
             Request declined. Check your code or access and try again.
@@ -99,33 +105,35 @@ export default async function Home({
             </>
           ) : preview() ? (
             <form action={account}>
-              <Handoff />
-              <p>
-                Explore a new private test workspace for this browser session.
-                Signing out ends access. Google sign-in is unavailable.
-              </p>
-              <button name="action" value="guest">
-                Create guest studio
-              </button>
+              <Handoff>
+                <p>
+                  Explore a new private test workspace for this browser session.
+                  Signing out ends access. Google sign-in is unavailable.
+                </p>
+                <button name="action" value="guest">
+                  Create guest studio
+                </button>
+              </Handoff>
             </form>
           ) : (
             <form action={account}>
-              <Handoff />
-              <p>
-                New artist? Request a local one-time code from the development
-                host. Google sign-in is unavailable.
-              </p>
-              {token && <p>Session unavailable. Sign in again.</p>}
-              <label>
-                Local one-time code{" "}
-                <input
-                  type="password"
-                  name="code"
-                  required
-                  autoComplete="off"
-                />
-              </label>
-              <SessionButton login />
+              <Handoff>
+                <p>
+                  New artist? Request a local one-time code from the development
+                  host. Google sign-in is unavailable.
+                </p>
+                {token && <p>Session unavailable. Sign in again.</p>}
+                <label>
+                  Local one-time code{" "}
+                  <input
+                    type="password"
+                    name="code"
+                    required
+                    autoComplete="off"
+                  />
+                </label>
+                <SessionButton login />
+              </Handoff>
             </form>
           ))}
       </div>

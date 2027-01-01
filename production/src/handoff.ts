@@ -23,23 +23,42 @@ export async function hold(brief: string, id?: number, old?: string) {
   });
   return { key, flow };
 }
-export async function consume(
-  key: string,
+export class Superseded extends Error {}
+export async function invalidate(key: string) {
+  await database().query("delete from entry_notes where browser=$1", [
+    digest(key),
+  ]);
+}
+export async function checkStart(
+  key: string | undefined,
   flow: FormDataEntryValue | null,
-  session?: string,
+) {
+  if (!key && !flow) return null;
+  if (!key || !z.uuid().safeParse(flow).success || typeof flow !== "string")
+    throw new Superseded();
+  const match = await database().query(
+    "select 1 from entry_notes where browser=$1 and flow=$2 and expires>clock_timestamp()",
+    [digest(key), flow],
+  );
+  if (!match.rowCount) throw new Superseded();
+  return { key, flow };
+}
+export async function consume(
+  { key, flow }: { key: string; flow: string },
+  session: string,
 ) {
   const db = database();
-  const note = (
-    await db.query(
-      "delete from entry_notes where browser=$1 returning flow,brief,reference,expires>clock_timestamp() as valid",
-      [digest(key)],
-    )
-  ).rows[0];
-  if (!note?.valid || flow !== note.flow || !session) return;
   const spaces = (await home(db, session)).spaces.filter((x) => x.owner);
-  if (spaces.length !== 1) return;
+  if (spaces.length !== 1) throw new Superseded();
   const w = spaces[0].id;
   await owned(db, session, w, async (c) => {
+    const note = (
+      await c.query(
+        "delete from entry_notes where browser=$1 and flow=$2 and expires>clock_timestamp() returning brief,reference",
+        [digest(key), flow],
+      )
+    ).rows[0];
+    if (!note) throw new Superseded();
     if (await head(c, w)) return;
     await c.query(
       "insert into artist_setup(workspace,version,preferences) values($1,1,$2) on conflict do nothing",

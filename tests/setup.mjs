@@ -47,17 +47,45 @@ try {
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
-  await page.goto(url);
-  await page.getByLabel("Describe your portfolio").fill("An alpine exhibition");
-  await page.getByText("Afterlight").first().click();
-  await page.getByText("Start with this reference").click();
-  await page
-    .getByLabel("Local one-time code")
-    .fill(
-      await issue(db, "studio" + crypto.randomUUID().replace(/[^a-f]/g, "")),
-    );
-  await page.getByText("Enter studio").click();
+  async function start(tab, brief) {
+    await tab.goto(url);
+    await tab.getByLabel("Describe your portfolio").fill(brief);
+    await tab.getByText("Afterlight").first().click();
+    await tab.getByText("Start with this reference").click();
+    await tab.getByLabel("Local one-time code").waitFor();
+    return tab.evaluate(() => sessionStorage.press);
+  }
+  const code = await issue(
+    db,
+    "studio" + crypto.randomUUID().replace(/[^a-f]/g, ""),
+  );
+  async function login(tab, value) {
+    await tab.getByLabel("Local one-time code").fill(value);
+    await tab.getByText("Enter studio").click();
+  }
+  const stale = await page.context().newPage();
+  const expired = await start(stale, "Expired");
+  await db.query("update entry_notes set expires=now() where flow=$1", [
+    expired,
+  ]);
+  await login(stale, code);
+  await stale.getByText("This start expired", { exact: false }).waitFor();
+  await start(stale, "Obsolete");
+  const flow = await start(page, "An alpine exhibition");
+  const row = async () =>
+    (await db.query("select expires from entry_notes where flow=$1", [flow]))
+      .rows[0];
+  const before = await row();
+  await login(stale, code);
+  await stale.getByText("This start expired", { exact: false }).waitFor();
+  assert.deepEqual(await row(), before);
+  await stale.close();
+  await login(page, "invalid");
+  await page.getByText("Request declined", { exact: false }).waitFor();
+  assert.deepEqual(await row(), before);
+  await login(page, code);
   await page.getByText("Start or resume").click();
+  assert.equal(await row(), undefined);
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 820 });
     assert(
@@ -121,6 +149,13 @@ try {
   await page.getByText("Accepted biography").first().waitFor();
   await page.locator(".folio").getByText("June North").first().waitFor();
   assert.equal(await page.locator(".folio img").count(), 3);
+  await page.goto(url + "/access");
+  await page.getByText("Sign out").click();
+  await page.getByLabel("Local one-time code").waitFor();
+  await page.evaluate((id) => (sessionStorage.press = id), flow);
+  await page.goto(url + "/access?new=1");
+  await login(page, "invalid");
+  await page.getByText("This start expired", { exact: false }).waitFor();
   assert.deepEqual(errors, []);
   console.log("Brief, reference, save, resume and sample draft passed");
 } finally {
