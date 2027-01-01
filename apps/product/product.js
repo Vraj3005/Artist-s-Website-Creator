@@ -2010,9 +2010,10 @@ function request() {
 function confirmBox() {
   return card(
     "Entire draft r" + s.rev + " · expires in 2 minutes",
-    (route !== "Review"
-      ? (s.live ? exposure(d) : "") + changes(s.live, d)
-      : "") +
+    audienceReview() +
+      (route !== "Review"
+        ? (s.live ? exposure(d) : "") + changes(s.live, d)
+        : "") +
       row(
         main(
           "confirm",
@@ -2080,13 +2081,39 @@ function historyScreen() {
     )
   );
 }
+function audience(m, restrictions = d) {
+  if (!m) return "Unpublished";
+  if (restrictions.private || m.private) return "Restricted";
+  if (restrictions.password || m.password) return "Password required";
+  return "Public";
+}
 function visitorGate(m) {
-  if (!m || d.private || m.private) return warn("This site is unavailable.");
-  if (d.password || m.password)
-    return warn(
-      "Password required · private preview only. No passwords collected.",
-    );
-  return "";
+  const access = audience(m);
+  if (access === "Public") return "";
+  return warn(
+    access === "Password required"
+      ? "Password required · private preview only. No passwords collected."
+      : "This site is unavailable.",
+  );
+}
+function audienceReview() {
+  const current = audience(s.live);
+  const next = audience(d);
+  return (
+    '<div class="audience"><p>Saved release · ' +
+    audience(s.live, s.live) +
+    "</p><p>Current visitor access · " +
+    current +
+    "</p><strong>After confirmation · " +
+    next +
+    "</strong>" +
+    (current !== "Public" && next === "Public"
+      ? warn(
+          "Anyone with the link will be able to visit without a password. Cancel if this is unintended.",
+        )
+      : "") +
+    "</div>"
+  );
 }
 function visitor() {
   const gate = visitorGate(s.live);

@@ -329,3 +329,71 @@ Comparison, customization, 36 narrow empty / extreme image and long content chec
 10 []
 11 []
 PASSED
+
+Independent review correction 2 · local rerun
+
+> build
+> node build.mjs
+
+
+> test
+> node tests/release.mjs && node tests/review.mjs && node tests/privacy.mjs && node tests/product.mjs && node tests/run.mjs
+
+✔ private gate agrees with visitor (1664.349822ms)
+✔ password gate agrees with visitor (1680.75375ms)
+✔ recover displaced through History after refresh (2266.815262ms)
+✔ phone review excludes private upload fields and keeps exact release (3219.150414ms)
+✔ phone makes password removal explicit before widening visitor access (5245.424376ms)
+✔ phone first publication explicitly identifies public access (2936.298027ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17144.293365
+14 offline review assertions passed
+5 Phase 11D PR assertions passed
+12 Phase 11E assertions passed
+✔ visitor loses stale release before reload: withdraw (3981.708579ms)
+✔ visitor loses stale release before reload: unpublish (3812.806805ms)
+✔ interrupted revoke requires retry then survives reload (3954.823259ms)
+✔ interrupted logout requires retry then survives reload (3856.012861ms)
+✔ interrupted end requires retry then survives reload (3846.915073ms)
+✔ unsaved owner draft is exportable after another tab unpublishes (3132.438389ms)
+✔ first paint after delayed media startup: withdraw (2590.573444ms)
+✔ first paint after delayed media startup: unpublish (2539.092801ms)
+✔ focused About copy remains recoverable only for the current owner (3090.158641ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30896.075739
+{"ov":[],"errors":[],"flows":["Mobile consent, onboard, multi-turn draft, release","Image intake, duplicate, reload, collection","Page, section, duplication, lock and history","Template switch and restore","DNS recovery","WhatsApp correction, expiry, activation failure, receipt, replay and revoke","Visitor to Inbox with failed reply and retry","Withdrawal survives release restore","Scoped read and revoke","Viewer denial and unsaved recovery","Support handoff","Low data and payment recovery","Interrupted assistant and retry","Independent tab stale draft and reload","Independent browser context"],"axe":[],"perf":[[112.90000000037253,1544333],[115.40000000037253,1544333]]}
+157 [] [] [
+  { k: 'A', ready: 106.09999999962747, bytes: 1200510 },
+  { k: 'B', ready: 80.80000000074506, bytes: 1158164 },
+  { k: 'C', ready: 90.30000000074506, bytes: 1189172 }
+] [
+  'Theme independence and persistence',
+  'Keyboard proposal, apply, undo, redo, typography lock',
+  'Favorite, compare, Escape',
+  'Remote correction, expiry denial, approval, replay denial, unlink',
+  'Read grant and revoke',
+  'Viewer denied edit and release review',
+  'Home handoff, cancellation, interruption, retry, rejection',
+  'Revision invalidation and owner device revocation',
+  'Batch metadata duplicate and unsupported type',
+  'Landscape long title, command shortcut, Escape'
+] []
+Conversation publication 3725 ms
+remote publication 2235 ms
+visitor, inquiry, analytics, correction, duplicate, delay, recovery, conflict and revocation passed
+Templates publication 803 ms
+Blank publication 475 ms
+Upload publication 1405 ms
+PASSED

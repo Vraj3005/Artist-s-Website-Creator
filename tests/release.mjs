@@ -82,15 +82,13 @@ test("recover displaced through History after refresh", async () => {
 test("phone review excludes private upload fields and keeps exact release", async () => {
   const p = await open(b, "Work");
   await click(p, "upload");
-  await p
-    .locator("#files")
-    .setInputFiles({
-      name: "undisclosed.webp",
-      mimeType: "image/webp",
-      buffer: (await import("node:fs")).readFileSync(
-        "apps/product/plates/1-2.webp",
-      ),
-    });
+  await p.locator("#files").setInputFiles({
+    name: "undisclosed.webp",
+    mimeType: "image/webp",
+    buffer: (await import("node:fs")).readFileSync(
+      "apps/product/plates/1-2.webp",
+    ),
+  });
   await p.waitForSelector('[data-act="inspect:20"]');
   await p.keyboard.press("Escape");
   const before = await state(p);
@@ -107,5 +105,81 @@ test("phone review excludes private upload fields and keeps exact release", asyn
   );
   await click(p, "confirm");
   assert.deepEqual((await state(p)).live, before.d);
+  await p.close();
+});
+const go = async (p, route) => p.goto(root + "apps/product/#" + route);
+async function requestPhone(p) {
+  await click(p, "sample:4");
+  await p.waitForSelector("[data-act=confirm]");
+  return p.locator("body").innerText();
+}
+async function yes(p) {
+  await p.fill("textarea", "Yes, publish");
+  await p.press("textarea", "Enter");
+}
+test("phone makes password removal explicit before widening visitor access", async () => {
+  const p = await open(b, "Settings");
+  await settings(p, "password");
+  await go(p, "WhatsApp");
+  await click(p, "pair");
+  const gated = await requestPhone(p);
+  await yes(p);
+  await go(p, "Settings");
+  await p.uncheck("[name=password]");
+  await p.click("[data-form=settings] .solid");
+  await go(p, "Visitor");
+  await p
+    .getByText(/Password required/)
+    .first()
+    .waitFor();
+  const before = await state(p);
+  assert.equal(before.live.password, true);
+  assert.equal(before.d.password, false);
+  await go(p, "WhatsApp");
+  const summary = await requestPhone(p);
+  await click(p, "cancel");
+  await yes(p);
+  assert.deepEqual((await state(p)).live, before.live);
+  await requestPhone(p);
+  await p.locator("[data-act=conflict]").evaluate((b) => b.click());
+  await yes(p);
+  assert.deepEqual((await state(p)).live, before.live);
+  assert.deepEqual((await state(p)).releases, before.releases);
+  await requestPhone(p);
+  await yes(p);
+  await go(p, "Visitor");
+  await p.waitForSelector("article.portfolio");
+  assert.equal((await state(p)).live.password, false);
+  assert.ok(
+    summary.includes("Current visitor access · Password required") &&
+      summary.includes("After confirmation · Public") &&
+      summary.includes("Anyone with the link"),
+    "password removal opened Visitor without clear audience warning",
+  );
+  assert.ok(
+    gated.includes("Saved release · Public") &&
+      gated.includes("Current visitor access · Password required") &&
+      gated.includes("After confirmation · Password required"),
+    "draft protection already applies before activation",
+  );
+  await p.close();
+});
+test("phone first publication explicitly identifies public access", async () => {
+  const p = await open(b, "Review");
+  await click(p, "unpublish");
+  await click(p, "takeDown");
+  await go(p, "WhatsApp");
+  await click(p, "pair");
+  const summary = await requestPhone(p);
+  assert.equal((await state(p)).live, null);
+  assert.ok(
+    summary.includes("Current visitor access · Unpublished") &&
+      summary.includes("After confirmation · Public") &&
+      summary.includes("Anyone with the link"),
+    "missing first publication warning",
+  );
+  await yes(p);
+  await go(p, "Visitor");
+  await p.waitForSelector("article.portfolio");
   await p.close();
 });

@@ -28,6 +28,14 @@ The [first review](https://github.com/Vraj3005/Artist-s-Website-Creator/pull/3#i
 
 All four targeted cases passed after correction. The earlier timing and screenshot samples describe the initial submission. They have not been reclassified as measurements of the correction.
 
+### Second review
+
+[Static follow-up](https://github.com/Vraj3005/Artist-s-Website-Creator/pull/3#issuecomment-8277198106) accepted the three earlier fixes and identified a missing audience change. On cc95956 a paired tester could clear the password in the draft, see the previous release still gated, then confirm without an audience warning and observe the public portfolio. Two new tests failed before correction, including the unpublished-to-public case.
+
+All release confirmations now apply Visitor’s access rules to the saved release, effective current visibility and proposed draft. A restrictive draft can block a live page immediately. Removing a published gate still requires explicit activation. Widening to public displays a warning above the action. Approval still checks the full revision and snapshot independently of the redacted summary.
+
+The second local run passed 6 release cases, 9 privacy/recovery checks, 15 product journeys, 10 design workflows, 31 review assertions and all four study paths. New checks cover both gate directions, a first public activation from an unpublished state, cancellation, a conflicting edit, stale replies and the resulting Visitor view. No real authentication or transport was evaluated. The edition matrix and throttled measurements were not repeated on this final text and audience change.
+
 ## Observations
 
 |Priority and reproduction|Change|Evidence and limit|
